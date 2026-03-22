@@ -90,6 +90,7 @@ Call ID%Clear()
 Call ID%set_Algorithm ( ID%Cubic_Spline )
 Call ID%set_function ( X1, F1 )
 F0 = ID%Spline_Interpolate ( X0 )
+!
 Call ID%Clear()
 ```
 
