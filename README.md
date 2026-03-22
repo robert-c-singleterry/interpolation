@@ -54,8 +54,8 @@ Public subroutines
    * IORDERZ - ikind: first (=1) or second (=2) order lagrange interpolation/extrapolation for the Z data
 - set_Algorithm ( Algorithm )
    * Algorithm - ikind: algorithm to execute:
-      % (Interpolation_Data)%Lagrange
-      % (Interpolation_Data)%Cubic Spline
+      - (Interpolation_Data)%Lagrange
+      - (Interpolation_Data)%Cubic Spline
 - clear ()
   * clears all data and all integration data must be re-input
 
