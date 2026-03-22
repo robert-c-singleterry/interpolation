@@ -4,7 +4,9 @@ This project interpolates a data table by Lagrange in 1D, 2D, or 3D or by Cubic 
 
 Spline agorithms are modified from ww2.odu.edu/~agodunov/computing/programs/book2/Ch01/spline.f90
 
-IUNI. IBI, ITRI are from the Langley Math Library for Modern Fortran and modified for use here.  These function need QXZ115, QXZ116, and QXZ117 from the same library.
+IUNI, IBI, and ITRI are from the Langley Math Library for Modern Fortran and modified for use here.  These function need QXZ115, QXZ116, and QXZ117 from the same library.
+
+Extrapolations by both algorithms are highly dubious!  Working on an algorithm that will predict extrapolations better.
 
 # Objects Created
 
@@ -52,9 +54,10 @@ Public subroutines
    * IORDERZ - ikind: first (=1) or second (=2) order lagrange interpolation/extrapolation for the Z data
 - set_Algorithm ( Algorithm )
    * Algorithm - ikind: algorithm to execute:
-      # (Interpolation_Data)%Lagrange
-      # (Interpolation_Data)%Cubic Spline
+      % (Interpolation_Data)%Lagrange
+      % (Interpolation_Data)%Cubic Spline
 - clear ()
+  * clears all data and all integration data must be re-input
 
 Public data
 - (Interpolation_Data)%Lagrange
@@ -79,6 +82,7 @@ Call ID%set_Algorithm ( ID%Lagrange )
 Call ID%set_function ( X3, Y3, Z3, F3 )
 Call ID%set_order ( 2, 2, 2 )                ! Second order Lagrangian interpolation/extrapolation
 F0 = ID%Lagrange_Interpolate ( X0, Y0, Z0 )
+!
 Call ID%Clear()
 !
 ! Read or generate X1 and F1
