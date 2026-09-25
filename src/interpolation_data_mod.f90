@@ -20,18 +20,21 @@ Module interpolation_data_mod
      Real(KIND=rkind), Allocatable, Dimension(:,:,:) :: F3
      Logical                                         :: Fun=.false., Ord=.false., Algo=.false.
   Contains
-    Procedure, Private :: IUNI, set_function1, set_order1
-    Procedure, Private :: IBI,  set_function2, set_order2
-    Procedure, Private :: ITRI, set_function3, set_order3
-    Procedure, Private :: CSpline, CSpline_Coeff
-    Procedure, Private :: monovariate, QXZ115, QXZ116, QXZ117
 !
-    Generic,   Public  :: set_function          => set_function1, set_function2, set_function3
-    Generic,   Public  :: set_order             => set_order1,    set_order2,    set_order3
-    Generic,   Public  :: Lagrange_Interpolate  => IUNI,          IBI,           ITRI
-    Generic,   Public  :: Spline_Interpolate    => CSpline
-    Procedure, Public  :: set_Algorithm
-    Procedure, Public  :: clear
+    Procedure, Private :: IUNI, IBI, ITRI, CSpline
+    Procedure, Private :: CSpline_Coeff, monovariate, QXZ115, QXZ116, QXZ117
+!
+    Procedure, Public  :: set_algorithm
+    Procedure, Public  :: reset
+!
+    Procedure, Private ::                 set_function_1, set_function_2, set_function_3
+    Generic,   Public  :: set_function => set_function_1, set_function_2, set_function_3
+!
+    Procedure, Private ::                 set_order_1,    set_order_2,    set_order_3
+    Generic,   Public  :: set_order    => set_order_1,    set_order_2,    set_order_3
+!
+    Procedure, Public  :: Interpolate
+!
   End type Interpolation_Data
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -39,17 +42,92 @@ Module interpolation_data_mod
   Interface
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Set Algorithm
+! Public: Set algorithm
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-     Module Subroutine set_Algorithm ( this, Algorithm )
+     Module Function set_Algorithm ( this, Algorithm ) Result ( Success )
        Implicit None
        Class ( Interpolation_Data ), Intent(inout) :: this
        Integer(KIND=ikind),          Intent(in)    :: Algorithm
-    End Subroutine set_Algorithm
+       Logical                                     :: Success
+     End Function set_Algorithm
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! CSpline Interpolation_Data
+! Public: Reset and Clear data
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+     Module Function reset ( this ) Result ( Success )
+       Implicit None
+       Class ( Interpolation_Data ), Intent(inout) :: this
+       Logical                                     :: Success
+     End Function reset
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Public: set function data
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+     Module Function set_function_1 ( this, X, F ) Result ( Success )
+       Implicit None
+       Class ( Interpolation_Data ),                Intent(inout) :: this
+       Real(KIND=rkind), Allocatable, Dimension(:), Intent(in)    :: X
+       Real(KIND=rkind), Allocatable, Dimension(:), Intent(in)    :: F
+       Logical                                                    :: Success
+     End Function set_function_1
+!
+     Module Function set_function_2 ( this, X, Y, F ) Result ( Success )
+       Implicit None
+       Class ( Interpolation_Data ),                  Intent(inout) :: this
+       Real(KIND=rkind), Allocatable, Dimension(:),   Intent(in)    :: X, Y
+       Real(KIND=rkind), Allocatable, Dimension(:,:), Intent(in)    :: F
+       Logical                                                      :: Success
+     End Function set_function_2
+!
+     Module Function set_function_3 ( this, X, Y, Z, F ) Result ( Success )
+       Implicit None
+       Class ( Interpolation_Data ),                    Intent(inout) :: this
+       Real(KIND=rkind), Allocatable, Dimension(:),     Intent(in)    :: X, Y, Z
+       Real(KIND=rkind), Allocatable, Dimension(:,:,:), Intent(in)    :: F
+       Logical                                                        :: Success
+     End Function set_function_3
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Public: set order data
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+     Module Function set_order_1 ( this, IORDERX ) Result ( Success )
+       Implicit None
+       Class ( Interpolation_Data ),  Intent(inout) :: this
+       Integer(KIND=ikind),           Intent(in)    :: IORDERX
+       Logical                                      :: Success
+     End Function set_order_1
+!
+     Module Function set_order_2 ( this, IORDERX, IORDERY ) Result ( Success )
+       Implicit None
+       Class ( Interpolation_Data ),  Intent(inout) :: this
+       Integer(KIND=ikind),           Intent(in)    :: IORDERX, IORDERY
+       Logical                                      :: Success
+     End Function set_order_2
+!
+     Module Function set_order_3 ( this, IORDERX, IORDERY, IORDERZ ) Result ( Success )
+       Implicit None
+       Class ( Interpolation_Data ),  Intent(inout) :: this
+       Integer(KIND=ikind),           Intent(in)    :: IORDERX, IORDERY, IORDERZ
+       Logical                                      :: Success
+     End Function set_order_3
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Public: Interpolate
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+     Module Function Interpolate ( this, X0, Y0, Z0 ) Result ( F0 )
+       Class ( Interpolation_Data ), Intent(inout) :: this
+       Real(KIND=rkind),             Intent(in)    :: X0
+       Real(KIND=rkind), Optional,   Intent(in)    :: Y0, Z0
+       Real(KIND=rkind)                            :: F0
+     End Function Interpolate
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Private: CSpline Interpolation_Data
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
      Module Function CSpline ( this, X0 )  Result ( F0 )
@@ -60,21 +138,8 @@ Module interpolation_data_mod
      End Function CSpline
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! 1D Interpolation_Data
+! Private: 1D Interpolation_Data
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!
-     Module Subroutine set_function1 ( this, X, F )
-       Implicit None
-       Class ( Interpolation_Data ),                Intent(inout) :: this
-       Real(KIND=rkind), Allocatable, Dimension(:), Intent(in)    :: X
-       Real(KIND=rkind), Allocatable, Dimension(:), Intent(in)    :: F
-     End Subroutine set_function1
-!
-     Module Subroutine set_order1 ( this, IORDER )
-       Implicit None
-       Class ( Interpolation_Data ), Intent(inout) :: this
-       Integer(KIND=ikind),          Intent(in)    :: IORDER
-     End Subroutine set_order1
 !
      Module Function IUNI ( this, X0 )  Result ( F0 )
        Implicit None
@@ -84,21 +149,8 @@ Module interpolation_data_mod
      End Function IUNI
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! 2D Interpolation_Data
+! Private: 2D Interpolation_Data
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!
-     Module Subroutine set_function2 ( this, X, Y, F )
-       Implicit None
-       Class ( Interpolation_Data ),                  Intent(inout) :: this
-       Real(KIND=rkind), Allocatable, Dimension(:),   Intent(in)    :: X, Y
-       Real(KIND=rkind), Allocatable, Dimension(:,:), Intent(in)    :: F
-     End Subroutine set_function2
-!
-     Module Subroutine set_order2 ( this, IORDERX, IORDERY )
-       Implicit None
-       Class ( Interpolation_Data ), Intent(inout) :: this
-       Integer(KIND=ikind),          Intent(in)    :: IORDERX, IORDERY
-     End Subroutine set_order2
 !
      Module Function IBI ( this, X0, Y0 ) Result ( F0 )
        Implicit None
@@ -108,21 +160,8 @@ Module interpolation_data_mod
      End Function IBI
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! 3D Interpolation_Data
+! Private: 3D Interpolation_Data
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!
-     Module Subroutine set_function3 ( this, X, Y, Z, F )
-       Implicit None
-       Class ( Interpolation_Data ),                    Intent(inout) :: this
-       Real(KIND=rkind), Allocatable, Dimension(:),     Intent(in)    :: X, Y, Z
-       Real(KIND=rkind), Allocatable, Dimension(:,:,:), Intent(in)    :: F
-     End Subroutine set_function3
-!
-     Module Subroutine set_order3 ( this, IORDERX, IORDERY, IORDERZ )
-       Implicit None
-       Class ( Interpolation_Data ), Intent(inout) :: this
-       Integer(KIND=ikind),          Intent(in)    :: IORDERX, IORDERY, IORDERZ
-     End Subroutine set_order3
 !
      Module Function ITRI ( this, X0, Y0, Z0 ) Result ( F0 )
        Implicit None
@@ -132,23 +171,25 @@ Module interpolation_data_mod
      End Function ITRI
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Clear subprogram
+! Private: Support Functions
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-     Module Subroutine clear ( this )
+     Module Function CSpline_Coeff ( this, x, y, b, c, d, n ) Result ( Success )
        Implicit None
        Class ( Interpolation_Data ), Intent(inout) :: this
-     End Subroutine clear
+       Integer(KIND=ikind),            Intent(in)  :: n
+       Real(KIND=rkind), Dimension(n), Intent(in)  :: x, y
+       Real(KIND=rkind), Dimension(n), Intent(out) :: b, c, d
+       Logical                                     :: Success
+     End Function CSpline_Coeff
 !
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Support Functions
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
      Module Function Monovariate ( this, X )  Result ( Is_Mono )
        Implicit None
-       Class ( Interpolation_Data ), Intent(inout) :: this
-       Real(KIND=rkind), Allocatable, Dimension(:), Intent(in) :: X
-       Logical                                                 :: Is_Mono
+       Class ( Interpolation_Data ),                Intent(inout) :: this
+       Real(KIND=rkind), Allocatable, Dimension(:), Intent(in)    :: X
+       Logical                                                    :: Is_Mono
      End Function Monovariate
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -181,16 +222,6 @@ Module interpolation_data_mod
        Real(KIND=rkind),    Intent(in)  :: S, VAR1, VAR2, VAR3
        Real(KIND=rkind),    Intent(out) :: Q(3)
      End SUBROUTINE QXZ117
-!
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!
-     Module Subroutine CSpline_Coeff ( this, x, y, b, c, d, n )
-       Implicit None
-       Class ( Interpolation_Data ), Intent(inout) :: this
-       Integer(KIND=ikind),            Intent(in)  :: n
-       Real(KIND=rkind), Dimension(n), Intent(in)  :: x, y
-       Real(KIND=rkind), Dimension(n), Intent(out) :: b, c, d
-     End Subroutine CSpline_Coeff
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !

@@ -5,6 +5,76 @@ Submodule ( interpolation_data_mod ) interpolation_data_smod
 Contains
 !
 !****************************************************************************************************
+! Clear allocated memory
+!****************************************************************************************************
+!
+  Module Procedure reset
+     this%Algorithm = 0_ikind
+     this%N1        = 0_ikind
+     this%N2        = 0_ikind
+     this%N3        = 0_ikind
+     this%IORIN     = 0_ikind
+     this%IOREX     = 0_ikind
+     this%IORDER2   = 0_ikind
+     this%IORDER3   = 0_ikind
+     this%IPT1      = 0_ikind
+     this%IPT2      = 0_ikind
+     this%IPT3      = 0_ikind
+     If ( Allocated(this%B ) ) Deallocate ( this%B  )
+     If ( Allocated(this%C ) ) Deallocate ( this%C  )
+     If ( Allocated(this%D ) ) Deallocate ( this%D  )
+     If ( Allocated(this%X ) ) Deallocate ( this%X  )
+     If ( Allocated(this%Y ) ) Deallocate ( this%Y  )
+     If ( Allocated(this%Z ) ) Deallocate ( this%Z  )
+     If ( Allocated(this%F1) ) Deallocate ( this%F1 )
+     If ( Allocated(this%F2) ) Deallocate ( this%F2 )
+     If ( Allocated(this%F3) ) Deallocate ( this%F3 )
+     this%Fun       = .false.
+     this%Ord       = .false.
+     this%Algo      = .false.
+     Success        = .true.
+  End Procedure reset
+!
+!****************************************************************************************************
+! Main Interpolation Routine
+!****************************************************************************************************
+!
+  Module Procedure Interpolate
+     Integer(KIND=ikind) :: Dimen
+     Real(KIND=rkind) :: X, Y, Z
+     If ( this%Algo ) Then
+        If ( this%Fun ) Then
+           If      ( this%Algorithm .eq. this%Lagrange     ) Then
+              If ( this%Ord ) Then
+                 X = X0
+                 Dimen = 1
+                 If ( Present ( Y0 ) ) Then
+                    Y = Y0
+                    Dimen = 2
+                 End If
+                 If ( Present ( Z0 ) ) Then
+                    Z = Z0
+                    Dimen = 3
+                 End If
+                 If ( Dimen .eq. 1 ) F0 = this%IUNI ( X       )
+                 If ( Dimen .eq. 2 ) F0 = this%IBI  ( X, Y    )
+                 If ( Dimen .eq. 3 ) F0 = this%ITRI ( X, Y, Z )
+              Else
+                 Error Stop "Interpolate: Lagrange Order values have not been set, use set_order first"
+              End If
+           Else If ( this%Algorithm .eq. this%Cubic_Spline ) Then
+              X = X0
+              F0 = this%CSpline ( X )
+           End If
+        Else
+           Error Stop "Interpolate: Function values have not been set, use set_function first"
+        End If
+     Else
+        Error Stop "Interpolate: Algorithm has not been set, use set_algorithm first"
+     End If
+  End    Procedure Interpolate
+!
+!****************************************************************************************************
 ! Algorithms from: ww2.odu.edu/~agodunov/computing/programs/book2/Ch01/spline.f90
 !****************************************************************************************************
 !
@@ -42,11 +112,11 @@ Contains
 !  evaluate spline interpolation
 !
     dx = X0 - this%X(i)
-    F0 = this%F1(i) + dx * ( this%B(i) + dx * (this%C(i) + dx*this%D(i)) )
+    F0 = this%F1(i) + dx * ( this%B(i) + dx * ( this%C(i) + dx * this%D(i) ) )
 !
   End Procedure CSpline
 !
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!****************************************************************************************************
 ! Function IUNI uses a 1st or 2nd order Lagrangian interpolation or extrapolation (IORDER)
 !     for a monovariate function F(X)
 !
@@ -56,44 +126,27 @@ Contains
 ! Call ID%clear ( )
 !
 ! This is modified version of IUNI from Langley Math Library for Modern Fortran
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!****************************************************************************************************
 !
   Module Procedure IUNI
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Integers
+! Local Variables
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
      Integer(KIND=ikind) :: IOR, IEX, L
-!
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Reala and Real arrays
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!
      Real(KIND=rkind)    :: FACT, V1, V2, V3, YY1, YY2
-!
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! All initialized
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!
-     If ( .not. this%Fun ) Then
-        Error Stop "Abort IUNI, Functions not initialized - Call this%set_function ( X, F )"
-     End If
-!
-     If ( .not. this%Ord ) Then
-        Error Stop "Abort IUNI, Order not initialized -  Call this%set_order ( IORDER )"
-     End If
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Are there enough points in X to work
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
      If ( this%N1-1_ikind .lt. this%IORIN ) Then
-        Error Stop "Abort IUNI, not enough grid points to effect interpolation algorithm"
+        Error Stop "IUNI: not enough grid points to effect interpolation algorithm"
      End If
 !
      If ( this%N1-1_ikind .lt. this%IOREX ) Then
-        Error Stop "Abort IUNI, not enough grid points to effect extrapolation algorithm"
+        Error Stop "IUNI: not enough grid points to effect extrapolation algorithm"
      End If
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -200,7 +253,7 @@ Contains
 !
   End Procedure IUNI
 !
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!****************************************************************************************************
 ! Function IBI uses a 1st or 2nd order Lagrangian interplation and extrapolation (IORDER)
 !     for a bi-variate function F(X,Y)
 !
@@ -212,33 +265,16 @@ Contains
 ! This is an updated/modified version of IBI taken from LaRC math library
 !
 ! Required subroutines: QXZ115, QXZ116, QXZ117
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!****************************************************************************************************
 !
   Module Procedure IBI
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Integers
+! Local Variables
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
      Integer(KIND=ikind) :: i, j, LL, LR, KL, KR, KP1, LP1
-!
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Reals
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!
-     Real(KIND=rkind) ::  SUM, P(3), S(3)
-!
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! All initialized
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!
-     If ( .not. this%Fun ) Then
-        Error Stop "Abort IBI, Functions not initialized - Call this%set_function ( X, Y, F )"
-     End If
-!
-     If ( .not. this%Ord ) Then
-        Error Stop "Abort IBI, Order not initialized -  Call this%set_order ( IORDERX, IORDERY )"
-     End If
+     Real(KIND=rkind)    ::  SUM, P(3), S(3)
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Check to make sure there's enough grid points     
@@ -292,7 +328,7 @@ Contains
 !
   End Procedure IBI
 !
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!****************************************************************************************************
 ! Function ITRI uses a 1st or 2nd order Lagrangian interplation and extrapolation (IORDER)
 !     for a tri-variate function F(X,Y,Z)
 !
@@ -304,33 +340,16 @@ Contains
 ! This is a modified/updated version of ITRI taken from LaRC math library
 !
 !Required subroutines: QXZ115, QXZ116, QXZ117
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!****************************************************************************************************
 !
   Module Procedure ITRI
 ! 
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Integers
+! Local Varaibles
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
      Integer(KIND=ikind) :: LL, LR, KL, KR, ML, MR, MP1, KP1, LP1, JP1, IP1, i, j, k
-!
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Reals
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!
-     Real(KIND=rkind) :: SUMY, SUMZ, P(3), S(3), R(3)
-!
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! All initialized
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!
-     If ( .not. this%Fun ) Then
-        Error Stop "Abort ITRI, Functions not initialized - Call this%set_function ( X, Y, Z, F )"
-     End If
-!
-     If ( .not. this%Ord ) Then
-        Error Stop "Abort ITRI, Order not initialized -  Call this%set_order ( IORDERX, IORDERY, IORDERZ )"
-     End If
+     Real(KIND=rkind)    :: SUMY, SUMZ, P(3), S(3), R(3)
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Check to make sure there's enough grid points     
@@ -401,183 +420,6 @@ Contains
      End Do
 !
   End Procedure ITRI
-!
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Algorithm accessor
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!
-  Module Procedure set_Algorithm
-     If ( Algorithm .lt. this%Lagrange  .and.  Algorithm .gt. this%Cubic_Spline ) Then
-        Write (*,'(a,i1)') 'Invalid Algorithm: ', Algorithm
-        Write (*,'(a,i1,a,i1)') '  Must be between ', this%Lagrange, ' and ', this%Cubic_Spline
-        Error Stop "Abort set_Algorithm"
-     Else
-        this%Algorithm = Algorithm
-     End If
-     this%Algo = .true.
-  End Procedure set_Algorithm
-!
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Interpolation_Data_1D accessors
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!
-  Module Procedure set_function1
-     If ( this%Algo ) Then
-        If ( Size(X) .ne. Size(F) ) Then
-           Error Stop "Abort set_function1, X and F sizes do not match"
-        Else If ( .not. this%Monovariate ( X ) ) Then
-           Error Stop "Abort set_function1, X is not monovariate"
-        Else
-           this%N1 = Size(X)
-           If ( Allocated(this%X) ) Then
-              Error Stop "Abort set_function1, X already allocated"
-           Else
-              Allocate ( this%X(this%N1), Source=X )
-           End If
-           If ( Allocated(this%F1) ) Then
-              Error Stop "Abort set_function1, F already allocated"
-           Else
-              Allocate ( this%F1(this%N1), Source=F )
-           End If
-        End If
-        If ( this%Algorithm .eq. this%Cubic_Spline ) Then
-           If ( Allocated ( this%B ) ) Then
-              Error Stop "Abort set_function1, B,C,D for the Cubic Spline algorithm are already allocated"
-           Else
-              Allocate ( this%B(this%N1), this%C(this%N1), this%D(this%N1) )
-              Call this%CSpline_Coeff ( this%X, this%F1, this%B, this%C, this%D, this%N1 )
-           End If
-        End If
-        this%IPT1 = 1_ikind
-        this%Fun = .true.
-     Else
-        Error Stop "Abort set_function1, Please call set_Algorithm first"
-     End If
-  End Procedure set_function1
-!
-  Module Procedure set_order1
-     If ( ( IORDER .ne. 1_ikind )  .and.  ( IORDER .ne. 2_ikind ) ) Then
-        Error Stop "Abort set_order1, IORDER does not equal 1 or 2"
-     Else
-        this%IORIN = IORDER
-        this%IOREX = IORDER
-     End If
-     this%Ord = .true.
-   End Procedure set_order1
-!
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Interpolation_Data_2D accessors
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!
-  Module Procedure set_function2
-     If ( Size(X) .ne. Size(F,Dim=1)  .and.  Size(Y) .ne. Size(F,Dim=2) ) Then
-        Error Stop "Abort set_function2, X/Y and F sizes do not match"
-     Else If ( .not. this%Monovariate ( X )  .and.  .not. this%Monovariate ( Y ) ) Then
-        Error Stop "Abort set_function2, X/Y are not monovariate"
-     Else
-        this%N2(1) = Size(X)
-        If ( Allocated(this%X) ) Then
-           Error Stop "Abort set_function2, X already allocated"
-        Else
-           Allocate ( this%X(this%N2(1)), Source=X )
-        End If
-        this%N2(2) = Size(Y)
-        If ( Allocated(this%Y) ) Then
-           Error Stop "Abort set_function2, Y already allocated"
-        Else
-           Allocate ( this%Y(this%N2(2)), Source=Y )
-        End If
-        If ( Allocated(this%F2) ) Then
-           Error Stop "Abort set_function2, F already allocated"
-        Else
-           Allocate ( this%F2(this%N2(1),this%N2(2)), Source=F )
-        End If
-     End If
-     this%IPT2 = 1_ikind
-     this%Fun = .true.
-  End Procedure set_function2
-!
-  Module Procedure set_order2
-     If ( ( IORDERX .ne. 1_ikind )  .and.  ( IORDERX .ne. 2_ikind ) ) Then
-        Error Stop "Abort set_order2, IORDERX does not equal 1 or 2"
-     End If
-     If ( ( IORDERY .ne. 1_ikind )  .and.  ( IORDERY .ne. 2_ikind ) ) Then
-        Error Stop "Abort set_order2, IORDERY does not equal 1 or 2"
-     End If
-     this%IORDER2(1) = IORDERX
-     this%IORDER2(2) = IORDERY
-     this%Ord = .true.
-  End Procedure set_order2
-!
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Interpolation_Data_3D accessors
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!
-  Module Procedure set_function3
-     If ( Size(X) .ne. Size(F,Dim=1)  .and.  Size(Y) .ne. Size(F,Dim=2)  .and.  Size(Z) .ne. Size(F,Dim=3) ) Then
-        Error Stop "Abort set_function3, X/Y/Z and F sizes do not match"
-     Else If ( .not. this%Monovariate ( X )  .and.  .not. this%Monovariate ( Y )  .and.  .not. this%Monovariate ( Z ) ) Then
-        Error Stop "Abort set_function3, X/Y/Z are not monovariate"
-     Else
-        this%N3(1) = Size(X)
-        If ( Allocated(this%X) ) Then
-           Error Stop "Abort set_function3, X already allocated"
-        Else
-           Allocate ( this%X(this%N3(1)), Source=X )
-        End If
-        this%N3(2) = Size(Y)
-        If ( Allocated(this%Y) ) Then
-           Error Stop "Abort set_function3, Y already allocated"
-        Else
-           Allocate ( this%Y(this%N3(2)), Source=Y )
-        End If
-        this%N3(3) = Size(Z)
-        If ( Allocated(this%Z) ) Then
-           Error Stop "Abort set_function3, Z already allocated"
-        Else
-           Allocate ( this%Z(this%N3(3)), Source=Z )
-        End If
-        If ( Allocated(this%F3) ) Then
-           Error Stop "Abort set_function3, F already allocated"
-        Else
-           Allocate ( this%F3(this%N3(1),this%N3(2),this%N3(3)), Source=F )
-        End If
-     End If
-     this%IPT3 = 1_ikind
-     this%Fun = .true.
-  End Procedure set_function3
-!
-  Module Procedure set_order3
-     If ( ( IORDERX .ne. 1_ikind )  .and.  ( IORDERX .ne. 2_ikind ) ) Then
-        Error Stop "Abort set_order3, IORDERX does not equal 1 or 2"
-     End If
-     If ( ( IORDERY .ne. 1_ikind )  .and.  ( IORDERY .ne. 2_ikind ) ) Then
-        Error Stop "Abort set_order3, IORDERY does not equal 1 or 2"
-     End If
-     If ( ( IORDERZ .ne. 1_ikind )  .and.  ( IORDERZ .ne. 2_ikind ) ) Then
-        Error Stop "Abort set_order3, IORDERZ does not equal 1 or 2"
-     End If
-     this%IORDER3(1) = IORDERX
-     this%IORDER3(2) = IORDERY
-     this%IORDER3(3) = IORDERZ
-     this%Ord = .true.
-  End Procedure set_order3
-!
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Clear allocated memory
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!
-  Module Procedure clear
-     If ( Allocated(this%B)  ) Deallocate ( this%B  )
-     If ( Allocated(this%C)  ) Deallocate ( this%C  )
-     If ( Allocated(this%D)  ) Deallocate ( this%D  )
-     If ( Allocated(this%X)  ) Deallocate ( this%X  )
-     If ( Allocated(this%Y)  ) Deallocate ( this%Y  )
-     If ( Allocated(this%Z)  ) Deallocate ( this%Z  )
-     If ( Allocated(this%F1) ) Deallocate ( this%F1 )
-     If ( Allocated(this%F2) ) Deallocate ( this%F2 )
-     If ( Allocated(this%F3) ) Deallocate ( this%F3 )
-  End Procedure clear
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
@@ -766,7 +608,8 @@ Contains
 ! check input
 !
     If      ( n .lt. 2_ikind ) Then
-       Write (*,*) 'Less than 2 points, cannot determine Cubic Spline coefficients'
+       Write ( *, '(a)' ) 'Less than 2 points, cannot determine Cubic Spline coefficients'
+       Success = .false.
     Else If ( n .lt. 3_ikind ) then
        b(1) = (y(2)-y(1))/(x(2)-x(1))   ! linear interpolation
        c(1) = 0.0_rkind
@@ -774,6 +617,7 @@ Contains
        b(2) = b(1)
        c(2) = 0.0_rkind
        d(2) = 0.0_rkind
+       Success = .true.
     Else
 !
 ! step 1: preparation
@@ -826,6 +670,8 @@ Contains
        End Do
        c(n) = 3.0_rkind*c(n)
        d(n) = d(n-1)
+!
+       Success = .true.
 !
     End If
 !

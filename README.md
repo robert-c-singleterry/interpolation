@@ -14,50 +14,52 @@ Objects created
 - Interpolation_Data
 
 Public functions
-- Lagrange_Interpolate ( X0 )
+- Interpolate ( X0 )
    * X0     - rkind: the X value to interpolate the data over
    * Result - rkind: the interpolation value
-- Lagrange_Interpolate ( X0, Y0 )
+- Interpolate ( X0, Y0 )
    * X0     - rkind: the X value to interpolate the data over
    * Y0     - rkind: the Y value to interpolate the data over
    * Result - rkind: the interpolation value
-- Lagrange_Interpolate ( X0, Y0, Z0 )
+- Interpolate ( X0, Y0, Z0 )
    * X0     - rkind: the X value to interpolate the data over
    * Y0     - rkind: the Y value to interpolate the data over
    * Z0     - rkind: the Z value to interpolate the data over
    * Result - rkind: the interpolation value
-- Spline_Interpolate ( X0 )
-   * X0     - rkind: the value to interpolate the Spline over
-   * Result - rkind: the interpolation value
-
-Public subroutines
 - set_function ( X, F )
-   * X - rkind, alloc, dimen(:):      the independant data for X and must be in acending order
-   * F - rkind, alloc, dimen(:):      the function data
+   * X      - rkind, alloc, dimen(:): the independant data for X and must be in acending order
+   * F      - rkind, alloc, dimen(:): the function data
+   * Result - log: Success flag
 - set_function ( X, Y, F )
-   * X - rkind, alloc, dimen(:):      the independant data for X and must be in acending order
-   * Y - rkind, alloc, dimen(:):      the independant data for Y and must be in acending order
-   * F - rkind, alloc, dimen(:,:):    the function data
+   * X      - rkind, alloc, dimen(:): the independant data for X and must be in acending order
+   * Y      - rkind, alloc, dimen(:): the independant data for Y and must be in acending order
+   * F      - rkind, alloc, dimen(:,:): the function data
+   * Result - log: Success flag
 - set_function ( X, Y, Z, F )
-   * X - rkind, alloc, dimen(:):      the independant data for X and must be in acending order
-   * Y - rkind, alloc, dimen(:):      the independant data for Y and must be in acending order
-   * Z - rkind, alloc, dimen(:):      the independant data for Z and must be in acending order
-   * F - rkind, alloc, dimen(:,:,:):  the function data
-- set_order ( IORDER )
-   * IORDER - ikind: first (=1) or second (=2) order lagrange interpolation/extrapolation
+   * X      - rkind, alloc, dimen(:): the independant data for X and must be in acending order
+   * Y      - rkind, alloc, dimen(:): the independant data for Y and must be in acending order
+   * Z      - rkind, alloc, dimen(:): the independant data for Z and must be in acending order
+   * F      - rkind, alloc, dimen(:,:,:): the function data
+   * Result - log: Success flag
+- set_order ( IORDERX )
+   * IORDERX - ikind: linear (=1) or quadratic (=2) order lagrange interpolation/extrapolation
+   * Result  - log: Success flag
 - set_order ( IORDERX, IORDERY )
-   * IORDERX - ikind: first (=1) or second (=2) order lagrange interpolation/extrapolation for the X data
-   * IORDERY - ikind: first (=1) or second (=2) order lagrange interpolation/extrapolation for the Y data
+   * IORDERX - ikind: linear (=1) or quadratic (=2) order lagrange interpolation/extrapolation for the X data
+   * IORDERY - ikind: linear (=1) or quadratic (=2) order lagrange interpolation/extrapolation for the Y data
+   * Result  - log: Success flag
 - set_order ( IORDERX, IORDERY, IORDERZ )
-   * IORDERX - ikind: first (=1) or second (=2) order lagrange interpolation/extrapolation for the X data
-   * IORDERY - ikind: first (=1) or second (=2) order lagrange interpolation/extrapolation for the Y data
-   * IORDERZ - ikind: first (=1) or second (=2) order lagrange interpolation/extrapolation for the Z data
+   * IORDERX - ikind: linear (=1) or quadratic (=2) order lagrange interpolation/extrapolation for the X data
+   * IORDERY - ikind: linear (=1) or quadratic (=2) order lagrange interpolation/extrapolation for the Y data
+   * IORDERZ - ikind: linear (=1) or quadratic (=2) order lagrange interpolation/extrapolation for the Z data
+   * Result  - log: Success flag
 - set_Algorithm ( Algorithm )
-   * Algorithm - ikind: algorithm to execute:
+   * Algorithm - ikind: algorithm to execute (see public data):
       - (Interpolation_Data)%Lagrange
       - (Interpolation_Data)%Cubic Spline
-- clear ()
-  * clears all data and all integration data must be re-input
+   * Result - log: Success flag
+- reset ()
+   * Result - log: Success flag
 
 Public data
 - (Interpolation_Data)%Lagrange
@@ -76,22 +78,19 @@ Real(KIND=rkind), Allocatable, Dimension(:,:,:) :: F3
 !
 Type ( Interpolation_Data ) :: ID
 !
-! Read or generate X3, Y3, Z3, and F3
+! Read/generate X3, Y3, Z3, and F3
 !
-Call ID%set_Algorithm ( ID%Lagrange )
-Call ID%set_function ( X3, Y3, Z3, F3 )
-Call ID%set_order ( 2, 2, 2 )                ! Second order Lagrangian interpolation/extrapolation
-F0 = ID%Lagrange_Interpolate ( X0, Y0, Z0 )
+If ( .not. ID%set_Algorithm ( ID%Lagrange )  .or.  .not. ID%set_function ( X3, Y3, Z3, F3 )  .or.  .not. ID%set_order ( 2, 2, 2 ) ) Then
+   F0 = ID%Interpolate ( X0, Y0, Z0 )
+   If ( .not. ID%reset() ) Error Stop "Data reset failed"
+End If
 !
-Call ID%Clear()
+! Read/generate X1 and F1
 !
-! Read or generate X1 and F1
-!
-Call ID%set_Algorithm ( ID%Cubic_Spline )
-Call ID%set_function ( X1, F1 )
-F0 = ID%Spline_Interpolate ( X0 )
-!
-Call ID%Clear()
+If ( .not. ID%set_Algorithm ( ID%Cubic_Spline )  .or.  .not. ID%set_function ( X1, F1 ) ) Then
+   F0 = ID%Interpolate ( X0 )
+   If ( .not. ID%reset() ) Error Stop "Data reset failed"
+End If
 ```
 
 # Called Objects
@@ -104,7 +103,9 @@ No extra testing is used.
 
 # Left to do
 
-1. make first order and second order constants like Lagrang/Cubic_Spline
+1. make (Interpolation_Data)%Lagrange/Cubic_Spline NOT public data.  get_<constant>?
 2. add more interpolation algorithms
    * 2D and 3D cubic splines for example
-3. collaspe interpolations into a single algorithm based on the set algorithm
+3. make work for AVX
+4. make work for gfortran coarrays (OpenMP)
+5. make work for ifx coarrays (MPI)

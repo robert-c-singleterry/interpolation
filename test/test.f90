@@ -5,7 +5,7 @@ Program test
 !
   Integer(KIND=ikind)                             :: NX=10, NY=9, NZ=8, i, j, k, i1, i2, j1, j2, k1, k2
 !
-  Real(KIND=rkind)                                :: X0, Y0, Z0
+  Real(KIND=rkind)                                :: X0, Y0, Z0, F0
   Real(KIND=rkind), Allocatable, Dimension(:)     :: X, Y, Z
   Real(KIND=rkind), Allocatable, Dimension(:)     :: F1, F1C
   Real(KIND=rkind), Allocatable, Dimension(:,:)   :: F2
@@ -83,66 +83,78 @@ Program test
   End Do
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Set Cubic Spline algorithm
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!
-  Call ID%set_Algorithm ( ID%Cubic_Spline )
+! Cubic Spline algorithm
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Check Cubic Spline 1D interpolation and extrapolation  with increasing indep data
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  Call ID%set_function ( X, F1C )
+  If ( .not. ID%set_Algorithm ( ID%Cubic_Spline ) ) Error Stop "Cubic Spline Set algorithm failed"
+!
+  If ( .not. ID%set_function ( X, F1C )           ) Error Stop "Cubic Spline set function failed"
 !
   X0 = 1.5_rkind
-  If ( absolute ( ID%Spline_Interpolate ( X0 ), X0*X0*X0 ) ) Error Stop "Cubic Spline Interpolation on 1D interpolation Failed with increasing indep data"
+  F0 = X0 * X0 * X0
+  If ( absolute ( ID%Interpolate ( X0 ), F0 )     ) Error Stop "Cubic Spline interpolation on 1D interpolation Failed with increasing indep data"
 !
   X0 = 15.0_rkind
-  If ( absolute ( ID%Spline_Interpolate ( X0 ), X0*X0*X0 ) ) Error Stop "Cubic Spline Extrapolation on 1D interpolation Failed with increasing indep data"
+  F0 = X0 * X0 * X0
+  If ( absolute ( ID%Interpolate ( X0 ), F0 )     ) Error Stop "Cubic Spline extrapolation on 1D interpolation Failed with increasing indep data"
 !
-  Call ID%clear()
+  If ( .not. ID%reset()                           ) Error Stop "Cubic Spline reset failed"
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Set Lagrange algorithm
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!
-  Call ID%set_Algorithm ( ID%Lagrange )
+! Lagrange algorithms
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Check Linear and Quadratic 1D interpolation and extrapolation  with increasing indep data
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  Call ID%set_function ( X, F1 )
+  If ( .not. ID%set_Algorithm ( ID%Lagrange ) ) Error Stop "Lagrange 1D set algorithm failed"
 !
-  Call ID%set_order ( 1 )
+  If ( .not. ID%set_function ( X, F1 )        ) Error Stop "Lagrange 1D set function failed"
+!
+  If ( .not. ID%set_order ( 1 )               ) Error Stop "Lagrange 1D set order to 1 failed"
 !
   X0 = 1.5_rkind
   i1 = int(X0)
   i2 = i1 + 1
-  If ( absolute ( ID%Lagrange_Interpolate(X0), linear(X0,X(i1),X(i2),F1(i1),F1(i2)) ) ) Error Stop "Linear Interpolation on 1D interpolation Failed with increasing indep data"
+  F0 = linear(X0,X(i1),X(i2),F1(i1),F1(i2))
+  If ( absolute ( ID%Interpolate ( X0 ), F0 ) ) Error Stop "Lagrange 1D interpolation with order 1 failed"
 !
   X0 = 15.0_rkind
   i1 = NX - 1
   i2 = i1 + 1
-  If ( absolute ( ID%Lagrange_Interpolate(X0), linear(X0,X(i1),X(i2),F1(i1),F1(i2)) ) ) Error Stop "Linear Extrapolation on 1D interpolation Failed with increasing indep data"
+  F0 = linear(X0,X(i1),X(i2),F1(i1),F1(i2))
+  If ( absolute ( ID%Interpolate ( X0 ), F0 ) ) Error Stop "Lagrange 1D extrapolation with order 1 failed"
 !
-  Call ID%set_order ( 2 )
+  If ( .not. ID%set_order ( 2 )               ) Error Stop "Lagrange 1D set order to 2 failed"
 !
   X0 = 1.5_rkind
-  If ( absolute ( ID%Lagrange_Interpolate ( X0 ), X0*X0 ) ) Error Stop "Quadratic Interpolation on 1D interpolation Failed with increasing indep data"
+  F0 = X0 * X0
+  If ( absolute ( ID%Interpolate ( X0 ), F0 ) ) Error Stop "Lagrange 1D interpolation with order 2 failed"
 !
   X0 = 15.0_rkind
-  If ( absolute ( ID%Lagrange_Interpolate ( X0 ), X0*X0 ) ) Error Stop "Quadratic Extrapolation on 1D interpolation Failed with increasing indep data"
+  F0 = X0 * X0
+  If ( absolute ( ID%Interpolate ( X0 ), F0 ) ) Error Stop "Lagrange 1D extrapolation with order 2 failed"
 !
-  Call ID%clear()
+  If ( .not. ID%reset()                       ) Error Stop "Lagrange 1D reset failed"
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Check Linear and Quadratic 2D interpolation and extrapolation with increasing indep data
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  Call ID%set_function ( X, Y, F2 )
+  If ( .not. ID%set_Algorithm ( ID%Lagrange )     ) Error Stop "Lagrange 2D set algorithm failed"
 !
-  Call ID%set_order ( 1, 1 )
+  If ( .not. ID%set_function ( X, Y, F2 )         ) Error Stop "Lagrange 2D set function failed"
+!
+  If ( .not. ID%set_order ( 1, 1 )                ) Error Stop "Lagrange 2D set order to 1,1 failed"
 !
   X0 = 1.5_rkind
   Y0 = 3.5_rkind
@@ -150,7 +162,8 @@ Program test
   i2 = i1 + 1
   j1 = int(Y0)
   j2 = j1 + 1
-  If ( absolute ( ID%Lagrange_Interpolate(X0,Y0), bilinear(X0,Y0,X(i1),X(i2),Y(j1),Y(j2),F2(i1,j1),F2(i1,j2),F2(i2,j1),F2(i2,j2)) ) ) Error Stop "Linear Interpolation on 2D interpolation Failed with increasing indep data"
+  F0 = bilinear(X0,Y0,X(i1),X(i2),Y(j1),Y(j2),F2(i1,j1),F2(i1,j2),F2(i2,j1),F2(i2,j2))
+  If ( absolute ( ID%Interpolate ( X0, Y0 ), F0 ) ) Error Stop "Lagrange 2D interpolation with order 1,1 failed"
 !
   X0 = 15.0_rkind
   Y0 = 20.0_rkind
@@ -158,27 +171,32 @@ Program test
   i2 = i1 + 1
   j1 = NY - 1
   j2 = j1 + 1
-  If ( absolute ( ID%Lagrange_Interpolate(X0,Y0), bilinear(X0,Y0,X(i1),X(i2),Y(j1),Y(j2),F2(i1,j1),F2(i1,j2),F2(i2,j1),F2(i2,j2)) ) ) Error Stop "Linear Extrapolation on 2D interpolation Failed with increasing indep data"
+  F0 = bilinear(X0,Y0,X(i1),X(i2),Y(j1),Y(j2),F2(i1,j1),F2(i1,j2),F2(i2,j1),F2(i2,j2))
+  If ( absolute ( ID%Interpolate ( X0, Y0 ), F0 ) ) Error Stop "Lagrange 2D extrapolation with order 1,1 failed"
 !
-  Call ID%set_order ( 2, 2 )
+  If ( .not. ID%set_order ( 2, 2 )                ) Error Stop "Lagrange 2D set order 2,2 failed"
 !
   X0 = 1.5_rkind
   Y0 = 3.5_rkind
-  If ( absolute ( ID%Lagrange_Interpolate ( X0, Y0 ), X0*X0+Y0*Y0 ) ) Error Stop "Quadratic Interpolation on 2D interpolation Failed with increasing indep data"
+  F0 = X0*X0 + Y0*Y0
+  If ( absolute ( ID%Interpolate ( X0, Y0 ), F0 ) ) Error Stop "Lagrange 2D interpolation with order 2,2 failed"
 !
   X0 = 15.0_rkind
   Y0 = 20.0_rkind
-  If ( absolute ( ID%Lagrange_Interpolate ( X0, Y0 ), X0*X0+Y0*Y0 ) ) Error Stop "Quadratic Extrapolation on 2D interpolation Failed with increasing indep data"
+  F0 = X0*X0 + Y0*Y0
+  If ( absolute ( ID%Interpolate ( X0, Y0 ), F0 ) ) Error Stop "Lagrange 2D extrapolation with order 2,2 failed"
 !
-  Call ID%clear()
+  If ( .not. ID%reset()                           ) Error Stop "Lagrange 2D reset failed"
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Check Linear and Quadratic 3D interpolation and extrapolation
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  Call ID%set_function ( X, Y, Z, F3 )
+  If ( .not. ID%set_Algorithm ( ID%Lagrange )         ) Error Stop "Lagrange 3D set algorithm failed"
 !
-  Call ID%set_order ( 1, 1, 1 )
+  If ( .not. ID%set_function ( X, Y, Z, F3 )          ) Error Stop "Lagrange 3D set function failed"
+!
+  If ( .not. ID%set_order ( 1, 1, 1 )                 ) Error Stop "Lagrange 3D set order 1,1,1 failed"
 !
   X0 = 1.5_rkind
   Y0 = 3.5_rkind
@@ -189,9 +207,10 @@ Program test
   j2 = j1 + 1
   k1 = int(Z0)
   k2 = k1 + 1
-  If ( absolute ( ID%Lagrange_Interpolate(X0,Y0,Z0), trilinear(X0,Y0,Z0,X(i1),X(i2),Y(j1),Y(j2),Z(k1),Z(k2), &
-                                                      F3(i1,j1,k1),F3(i2,j1,k1),F3(i1,j1,k2),F3(i2,j1,k2), &
-                                                      F3(i1,j2,k1),F3(i2,j2,k1),F3(i1,j2,k2),F3(i2,j2,k2) ) ) ) Error Stop "Linear Interpolation on 3D interpolation Failed with increasing indep data"
+  F0 = trilinear(X0,Y0,Z0,X(i1),X(i2),Y(j1),Y(j2),Z(k1),Z(k2), &
+       F3(i1,j1,k1),F3(i2,j1,k1),F3(i1,j1,k2),F3(i2,j1,k2),F3(i1,j2,k1),F3(i2,j2,k1),F3(i1,j2,k2),F3(i2,j2,k2) )
+  If ( absolute ( ID%Interpolate ( X0, Y0, Z0 ), F0 ) ) Error Stop "Lagrange 3D interpolation with order 1,1,1 failed"
+!
   X0 = 15.0_rkind
   Y0 = 20.0_rkind
   Z0 = 25.0_rkind
@@ -201,21 +220,29 @@ Program test
   j2 = j1 + 1
   k1 = NZ - 1
   k2 = k1 + 1
-  If ( absolute ( ID%Lagrange_Interpolate(X0,Y0,Z0), trilinear(X0,Y0,Z0,X(i1),X(i2),Y(j1),Y(j2),Z(k1),Z(k2), &
-                                                      F3(i1,j1,k1),F3(i2,j1,k1),F3(i1,j1,k2),F3(i2,j1,k2), &
-                                                      F3(i1,j2,k1),F3(i2,j2,k1),F3(i1,j2,k2),F3(i2,j2,k2) ) ) ) Error Stop "Linear Extrapolation on 3D interpolation Failed with increasing indep data"
+  F0 = trilinear(X0,Y0,Z0,X(i1),X(i2),Y(j1),Y(j2),Z(k1),Z(k2),&
+       F3(i1,j1,k1),F3(i2,j1,k1),F3(i1,j1,k2),F3(i2,j1,k2),F3(i1,j2,k1),F3(i2,j2,k1),F3(i1,j2,k2),F3(i2,j2,k2) )
+  If ( absolute ( ID%Interpolate ( X0, Y0, Z0 ), F0 ) ) Error Stop "Lagrange 3D extrapolation with order 1,1,1 failed"
 !
-  Call ID%set_order ( 2, 2, 2 )
+  If ( .not. ID%set_order ( 2, 2, 2 )                 ) Error Stop "Lagrange 3D set order failed"
+!
   X0 = 1.5_rkind
   Y0 = 3.5_rkind
   Z0 = 4.5_rkind
-  If ( absolute ( ID%Lagrange_Interpolate ( X0, Y0, Z0 ), X0*X0+Y0*Y0+Z0*Z0 ) ) Error Stop "Quadratic Interpolation on 3D interpolation Failed with increasing indep data"
+  F0 = X0*X0 + Y0*Y0 + Z0*Z0
+  If ( absolute ( ID%Interpolate ( X0, Y0, Z0 ), F0 ) ) Error Stop "Lagrange 3D interpolation with order 2,2,2 failed"
+!
   X0 = 15.0_rkind
   Y0 = 20.0_rkind
   Z0 = 25.0_rkind
-  If ( absolute ( ID%Lagrange_Interpolate ( X0, Y0, Z0 ), X0*X0+Y0*Y0+Z0*Z0 ) ) Error Stop "Quadratic Extrapolation on 3D interpolation Failed with increasing indep data"
+  F0 = X0*X0 + Y0*Y0 + Z0*Z0
+  If ( absolute ( ID%Interpolate ( X0, Y0, Z0 ), F0 ) ) Error Stop "Lagrange 3D extrapolation with order 2,2,2 failed"
 !
-  Call ID%clear()
+  If ( .not. ID%reset()                               ) Error Stop "Lagrange 3D reset failed"
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! All passed
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
   Print *, "Test passed."
 !
