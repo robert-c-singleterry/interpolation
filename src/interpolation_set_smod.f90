@@ -10,10 +10,10 @@ Contains
 !
   Module Procedure set_Algorithm
 !
-     If ( Algorithm .lt. this%Lagrange  .and.  Algorithm .gt. this%Cubic_Spline ) Then
+     If ( Algorithm .lt. First_Method  .and.  Algorithm .gt. Last_Method ) Then
 !
         Write (*,'(a,i1)') 'Invalid Algorithm: ', Algorithm
-        Write (*,'(a,i1,a,i1)') '  Must be between ', this%Lagrange, ' and ', this%Cubic_Spline
+        Write (*,'(a,i1,a,i1)') '  Must be between ', First_Method, ' and ', Last_Method
         Success = .false.
 !
      Else
@@ -35,13 +35,17 @@ Contains
      If ( this%Algo ) Then
 !
         If ( Size(X) .ne. Size(F) ) Then
+!
            Write ( *, '(a)' ) 'set_function_1: X and F(x) sizes do not match'
            Success = .false.
            Return
+!
         Else If ( .not. this%Monovariate ( X ) ) Then
+!
            Write ( *, '(a)' ) 'set_function_1: X is not monovariate'
            Success = .false.
            Return
+!
         Else
 !
            this%N1 = Size(X)
@@ -67,7 +71,7 @@ Contains
 !
         End If
 !
-        If ( this%Algorithm .eq. this%Cubic_Spline ) Then
+        If ( this%Algorithm .eq. Cubic_Spline ) Then
 !
            If ( Allocated ( this%B ) ) Then
               Write ( *, '(a)' ) 'set_function_1: B,C,D for the Cubic Spline algorithm are already allocated'
@@ -101,13 +105,17 @@ Contains
      If ( this%Algo ) Then
 !
         If ( Size(X) .ne. Size(F,Dim=1)  .and.  Size(Y) .ne. Size(F,Dim=2) ) Then
+!
            Write ( *, '(a)' ) 'set_function_2: X/Y and F sizes do not match'
            Success = .false.
            Return
+!
         Else If ( .not. this%Monovariate ( X )  .and.  .not. this%Monovariate ( Y ) ) Then
+!
            Write ( *, '(a)' ) 'set_function_2, X/Y are not monovariate'
            Success = .false.
            Return
+!
         Else
 !
            this%N2(1) = Size(X)
@@ -163,13 +171,17 @@ Contains
      If ( this%Algo ) Then
 !
         If ( Size(X) .ne. Size(F,Dim=1)  .and.  Size(Y) .ne. Size(F,Dim=2)  .and.  Size(Z) .ne. Size(F,Dim=3) ) Then
+!
            Write ( *, '(a)' ) 'set_function_3: X/Y/Z and F sizes do not match'
            Success = .false.
            Return
+!
         Else If ( .not. this%Monovariate ( X )  .and.  .not. this%Monovariate ( Y )  .and.  .not. this%Monovariate ( Z ) ) Then
+!
            Write ( *, '(a)' ) 'set_function_3, X/Y/Z are not monovariate'
            Success = .false.
            Return
+!
         Else
 !
            this%N3(1) = Size(X)
@@ -222,111 +234,5 @@ Contains
      End If
 !
   End Procedure set_function_3
-!
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Set the Lagrange order for 1D data
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!
-  Module Procedure set_order_1
-!
-     If ( this%Algo  .and.  this%fun ) Then
-!
-        If ( ( IORDERX .ne. 1_ikind )  .and.  ( IORDERX .ne. 2_ikind ) ) Then
-           Write ( *, '(a)' ) 'set_order_1: IORDERX does not equal 1 or 2'
-           Success = .false.
-           Return
-        End If
-!
-        this%IORIN = IORDERX
-        this%IOREX = IORDERX
-        this%Ord = .true.
-        Success = .true.
-!
-     Else
-!
-        Write ( *, '(a)' ) 'set_order_1: set_algorithm nor set_function was run'
-        Success = .false.
-        Return
-!
-     End If
-!
-   End Procedure set_order_1
-!
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Set the Lagrange order for 2D data
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!
-  Module Procedure set_order_2
-!
-     If ( this%Algo  .and.  this%fun ) Then
-!
-        If ( ( IORDERX .ne. 1_ikind )  .and.  ( IORDERX .ne. 2_ikind ) ) Then
-           Write ( *, '(a)' ) 'set_order_2: IORDERX does not equal 1 or 2'
-           Success = .false.
-           Return
-        End If
-!
-        If ( ( IORDERY .ne. 1_ikind )  .and.  ( IORDERY .ne. 2_ikind ) ) Then
-           Write ( *, '(a)' ) 'set_order_2: IORDERY does not equal 1 or 2'
-           Success = .false.
-           Return
-        End If
-!
-        this%IORDER2(1) = IORDERX
-        this%IORDER2(2) = IORDERY
-        this%Ord = .true.
-        Success = .true.
-!
-     Else
-!
-        Write ( *, '(a)' ) 'set_order_2: set_algorithm nor set_function was run'
-        Success = .false.
-        Return
-!
-     End If
-!
-  End Procedure set_order_2
-!
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Set the Lagrange order for 3D data
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!
-  Module Procedure set_order_3
-!
-     If ( this%Algo  .and.  this%fun ) Then
-!
-        If ( ( IORDERX .ne. 1_ikind )  .and.  ( IORDERX .ne. 2_ikind ) ) Then
-           Write ( *, '(a)' ) 'set_order_3: IORDERX does not equal 1 or 2'
-           Success = .false.
-           Return
-        End If
-!
-        If ( ( IORDERY .ne. 1_ikind )  .and.  ( IORDERY .ne. 2_ikind ) ) Then
-           Write ( *, '(a)' ) 'set_order_3: IORDERY does not equal 1 or 2'
-           Success = .false.
-           Return
-        End If
-!
-        If ( ( IORDERZ .ne. 1_ikind )  .and.  ( IORDERZ .ne. 2_ikind ) ) Then
-           Write ( *, '(a)' ) 'set_order_3: IORDERZ does not equal 1 or 2'
-           Success = .false.
-           Return
-        End If
-!
-        this%IORDER3(1) = IORDERX
-        this%IORDER3(2) = IORDERY
-        this%IORDER3(3) = IORDERZ
-        this%Ord = .true.
-        Success = .true.
-!
-     Else
-!
-        Write ( *, '(a)' ) 'set_order_3: set_algorithm nor set_function was run'
-        Success = .false.
-        Return
-!
-     End If
-!
-  End Procedure set_order_3
 !
 End Submodule interpolation_set_smod

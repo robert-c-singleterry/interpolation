@@ -92,7 +92,7 @@ Program test
 ! Check Cubic Spline 1D interpolation and extrapolation  with increasing indep data
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  If ( .not. ID%set_Algorithm ( ID%Cubic_Spline ) ) Error Stop "Cubic Spline Set algorithm failed"
+  If ( .not. ID%set_Algorithm ( Cubic_Spline ) ) Error Stop "Cubic Spline Set algorithm failed"
 !
   If ( .not. ID%set_function ( X, F1C )           ) Error Stop "Cubic Spline set function failed"
 !
@@ -116,7 +116,7 @@ Program test
 ! Check Linear and Quadratic 1D interpolation and extrapolation  with increasing indep data
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  If ( .not. ID%set_Algorithm ( ID%Lagrange ) ) Error Stop "Lagrange 1D set algorithm failed"
+  If ( .not. ID%set_Algorithm ( Lagrange ) ) Error Stop "Lagrange 1D set algorithm failed"
 !
   If ( .not. ID%set_function ( X, F1 )        ) Error Stop "Lagrange 1D set function failed"
 !
@@ -125,13 +125,13 @@ Program test
   X0 = 1.5_rkind
   i1 = int(X0)
   i2 = i1 + 1
-  F0 = linear(X0,X(i1),X(i2),F1(i1),F1(i2))
+  F0 = find_linear(X0,X(i1),X(i2),F1(i1),F1(i2))
   If ( absolute ( ID%Interpolate ( X0 ), F0 ) ) Error Stop "Lagrange 1D interpolation with order 1 failed"
 !
   X0 = 15.0_rkind
   i1 = NX - 1
   i2 = i1 + 1
-  F0 = linear(X0,X(i1),X(i2),F1(i1),F1(i2))
+  F0 = find_linear(X0,X(i1),X(i2),F1(i1),F1(i2))
   If ( absolute ( ID%Interpolate ( X0 ), F0 ) ) Error Stop "Lagrange 1D extrapolation with order 1 failed"
 !
   If ( .not. ID%set_order ( 2 )               ) Error Stop "Lagrange 1D set order to 2 failed"
@@ -150,7 +150,7 @@ Program test
 ! Check Linear and Quadratic 2D interpolation and extrapolation with increasing indep data
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  If ( .not. ID%set_Algorithm ( ID%Lagrange )     ) Error Stop "Lagrange 2D set algorithm failed"
+  If ( .not. ID%set_Algorithm ( Lagrange )     ) Error Stop "Lagrange 2D set algorithm failed"
 !
   If ( .not. ID%set_function ( X, Y, F2 )         ) Error Stop "Lagrange 2D set function failed"
 !
@@ -162,7 +162,7 @@ Program test
   i2 = i1 + 1
   j1 = int(Y0)
   j2 = j1 + 1
-  F0 = bilinear(X0,Y0,X(i1),X(i2),Y(j1),Y(j2),F2(i1,j1),F2(i1,j2),F2(i2,j1),F2(i2,j2))
+  F0 = find_bilinear(X0,Y0,X(i1),X(i2),Y(j1),Y(j2),F2(i1,j1),F2(i1,j2),F2(i2,j1),F2(i2,j2))
   If ( absolute ( ID%Interpolate ( X0, Y0 ), F0 ) ) Error Stop "Lagrange 2D interpolation with order 1,1 failed"
 !
   X0 = 15.0_rkind
@@ -171,7 +171,7 @@ Program test
   i2 = i1 + 1
   j1 = NY - 1
   j2 = j1 + 1
-  F0 = bilinear(X0,Y0,X(i1),X(i2),Y(j1),Y(j2),F2(i1,j1),F2(i1,j2),F2(i2,j1),F2(i2,j2))
+  F0 = find_bilinear(X0,Y0,X(i1),X(i2),Y(j1),Y(j2),F2(i1,j1),F2(i1,j2),F2(i2,j1),F2(i2,j2))
   If ( absolute ( ID%Interpolate ( X0, Y0 ), F0 ) ) Error Stop "Lagrange 2D extrapolation with order 1,1 failed"
 !
   If ( .not. ID%set_order ( 2, 2 )                ) Error Stop "Lagrange 2D set order 2,2 failed"
@@ -192,7 +192,7 @@ Program test
 ! Check Linear and Quadratic 3D interpolation and extrapolation
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  If ( .not. ID%set_Algorithm ( ID%Lagrange )         ) Error Stop "Lagrange 3D set algorithm failed"
+  If ( .not. ID%set_Algorithm ( Lagrange )         ) Error Stop "Lagrange 3D set algorithm failed"
 !
   If ( .not. ID%set_function ( X, Y, Z, F3 )          ) Error Stop "Lagrange 3D set function failed"
 !
@@ -207,7 +207,7 @@ Program test
   j2 = j1 + 1
   k1 = int(Z0)
   k2 = k1 + 1
-  F0 = trilinear(X0,Y0,Z0,X(i1),X(i2),Y(j1),Y(j2),Z(k1),Z(k2), &
+  F0 = find_trilinear(X0,Y0,Z0,X(i1),X(i2),Y(j1),Y(j2),Z(k1),Z(k2), &
        F3(i1,j1,k1),F3(i2,j1,k1),F3(i1,j1,k2),F3(i2,j1,k2),F3(i1,j2,k1),F3(i2,j2,k1),F3(i1,j2,k2),F3(i2,j2,k2) )
   If ( absolute ( ID%Interpolate ( X0, Y0, Z0 ), F0 ) ) Error Stop "Lagrange 3D interpolation with order 1,1,1 failed"
 !
@@ -220,7 +220,7 @@ Program test
   j2 = j1 + 1
   k1 = NZ - 1
   k2 = k1 + 1
-  F0 = trilinear(X0,Y0,Z0,X(i1),X(i2),Y(j1),Y(j2),Z(k1),Z(k2),&
+  F0 = find_trilinear(X0,Y0,Z0,X(i1),X(i2),Y(j1),Y(j2),Z(k1),Z(k2),&
        F3(i1,j1,k1),F3(i2,j1,k1),F3(i1,j1,k2),F3(i2,j1,k2),F3(i1,j2,k1),F3(i2,j2,k1),F3(i1,j2,k2),F3(i2,j2,k2) )
   If ( absolute ( ID%Interpolate ( X0, Y0, Z0 ), F0 ) ) Error Stop "Lagrange 3D extrapolation with order 1,1,1 failed"
 !
@@ -272,19 +272,19 @@ Contains
 !
  end function absolute
 !
- elemental function linear ( x, x1, x2, f1, f2 ) result ( ans )
+ elemental function find_linear ( x, x1, x2, f1, f2 ) result ( ans )
    real(kind=rkind), intent(in) :: x, x1, x2, f1, f2
    real(kind=rkind)             :: ans
    ans = f1 + (x-x1) * (f2-f1) / (x2-x1)
- end function linear
+ end function find_linear
 !
- elemental function bilinear ( x, y, x1, x2, y1, y2, f11, f12, f21, f22 ) result ( ans )
+ elemental function find_bilinear ( x, y, x1, x2, y1, y2, f11, f12, f21, f22 ) result ( ans )
    real(kind=rkind), intent(in) :: x, y, x1, x2, y1, y2, f11, f12, f21, f22
    real(kind=rkind)             :: ans
    ans = ( f11*(x2-x)*(y2-y) + f21*(x-x1)*(y2-y) + f12*(x2-x)*(y-y1) + f22*(x-x1)*(y-y1) )  / (x2-x1) / (y2-y1)
- end function bilinear
+ end function find_bilinear
 !
- elemental function trilinear ( x, y, z, x0, x1, y0, y1, z0, z1, c000, c100, c001, c101, c010, c110, c011, c111 ) result ( ans )
+ elemental function find_trilinear ( x, y, z, x0, x1, y0, y1, z0, z1, c000, c100, c001, c101, c010, c110, c011, c111 ) result ( ans )
    real(kind=rkind), intent(in) :: x, y, z, x0, x1, y0, y1, z0, z1, c000, c100, c001, c101, c010, c110, c011, c111
    real(kind=rkind)             :: ans
    real(kind=rkind)             :: xd, yd, zd, c00, c01, c10, c11, c0, c1
@@ -298,6 +298,6 @@ Contains
    c0 = c00*(1.0_rkind-yd) + c10*yd
    c1 = c01*(1.0_rkind-yd) + c11*yd
    ans = c0*(1.0_rkind-zd) + c1*zd
- end function trilinear
+ end function find_trilinear
 !
 End Program test

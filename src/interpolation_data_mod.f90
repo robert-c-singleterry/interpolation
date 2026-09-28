@@ -6,10 +6,13 @@ Module interpolation_data_mod
 !
   Private
   Public :: Interpolation_Data
+  Public :: Lagrange, Cubic_Spline !!! , Polynomial, BiLinear, BiCubic, RBF, Hermit, Trigonometric, User_Function
 !
   Type Interpolation_Data
+!
      Private
-     Integer(KIND=ikind), Public                     :: Lagrange=1, Cubic_Spline=2
+!
+!
      Integer(KIND=ikind)                             :: Algorithm
      Integer(KIND=ikind)                             :: N1, IORIN, IOREX, IPT1
      Integer(KIND=ikind),           Dimension(2)     :: N2, IORDER2, IPT2
@@ -19,23 +22,27 @@ Module interpolation_data_mod
      Real(KIND=rkind), Allocatable, Dimension(:,:)   :: F2
      Real(KIND=rkind), Allocatable, Dimension(:,:,:) :: F3
      Logical                                         :: Fun=.false., Ord=.false., Algo=.false.
+!
   Contains
-!
-    Procedure, Private :: IUNI, IBI, ITRI, CSpline
-    Procedure, Private :: CSpline_Coeff, monovariate, QXZ115, QXZ116, QXZ117
-!
-    Procedure, Public  :: set_algorithm
-    Procedure, Public  :: reset
-!
-    Procedure, Private ::                 set_function_1, set_function_2, set_function_3
-    Generic,   Public  :: set_function => set_function_1, set_function_2, set_function_3
-!
-    Procedure, Private ::                 set_order_1,    set_order_2,    set_order_3
-    Generic,   Public  :: set_order    => set_order_1,    set_order_2,    set_order_3
 !
     Procedure, Public  :: Interpolate
 !
+    Procedure, Public  :: set_algorithm
+    Procedure, Public  :: reset
+    Procedure, Private :: monovariate
+!
+    Procedure, Private :: IUNI, IBI, ITRI
+    Procedure, Private ::                 set_function_1, set_function_2, set_function_3
+    Generic,   Public  :: set_function => set_function_1, set_function_2, set_function_3
+    Procedure, Private ::                 set_order_1,    set_order_2,    set_order_3
+    Generic,   Public  :: set_order    => set_order_1,    set_order_2,    set_order_3
+!
+    Procedure, Private :: CSpline_Coeff, CSpline
+!
   End type Interpolation_Data
+!
+  Integer(KIND=ikind), Parameter :: Lagrange=1, Cubic_Spline=2, Polynomial=3, BiLinear=4, BiCubic=5, RBF=6, Hermit=7, Trigonometric=8, User_Function=9
+  Integer(KIND=ikind), Parameter :: First_Method=Lagrange, Last_Method=Cubic_Spline
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
@@ -191,37 +198,6 @@ Module interpolation_data_mod
        Real(KIND=rkind), Allocatable, Dimension(:), Intent(in)    :: X
        Logical                                                    :: Is_Mono
      End Function Monovariate
-!
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!
-     Module SUBROUTINE QXZ115(this,IPT,IORDER,S,IL,IR,VAR,N)
-       Implicit None
-       Class ( Interpolation_Data ), Intent(inout) :: this
-       Integer(KIND=ikind), Intent(inout) :: IPT
-       Integer(KIND=ikind), Intent(in)    :: IORDER, N
-       Integer(KIND=ikind), Intent(out)   :: IL, IR
-       Real(KIND=rkind),    Intent(in)    :: S, VAR(N) 
-     END SUBROUTINE QXZ115
-!
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!
-     Module SUBROUTINE QXZ116(this,S,VAR,IPOS,NBND)
-       Implicit None
-       Class ( Interpolation_Data ), Intent(inout) :: this
-       Integer(KIND=ikind), Intent(in)    :: NBND
-       Integer(KIND=ikind), Intent(inout) :: IPOS
-       Real(KIND=rkind),    Intent(in)    :: S, VAR(NBND)
-     End SUBROUTINE QXZ116
-!
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!
-     Module SUBROUTINE QXZ117(this,S,VAR1,VAR2,VAR3,Q,IORDER)
-       Implicit None
-       Class ( Interpolation_Data ), Intent(inout) :: this
-       Integer(KIND=ikind), Intent(in)  :: IORDER
-       Real(KIND=rkind),    Intent(in)  :: S, VAR1, VAR2, VAR3
-       Real(KIND=rkind),    Intent(out) :: Q(3)
-     End SUBROUTINE QXZ117
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
