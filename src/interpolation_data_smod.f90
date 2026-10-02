@@ -91,47 +91,41 @@ Contains
            X = X0
            F0 = this%CSpline ( X )
 !
-! Polynomial
+! Linear
 !
-        Else If ( this%Algorithm .eq. Polynomial ) Then
+        Else If ( this%Algorithm .eq. Linear_Interpolation ) Then
 !
-           Error Stop "Interpolation: The Polynomial (to include linear) algorithm has not been implemented"
+           X = X0
+           Dimen = 1
+           If ( Present ( Y0 ) ) Then
+              Y = Y0
+              Dimen = 2
+           End If
+           If ( Present ( Z0 ) ) Then
+              Z = Z0
+              Dimen = 3
+           End If
+           If ( Dimen .eq. 1 ) F0 = this%Linear    ( X       )
+           If ( Dimen .eq. 2 ) F0 = this%BiLinear  ( X, Y    )
+           If ( Dimen .eq. 3 ) F0 = this%TriLinear ( X, Y, Z )
 !
-! BiLinear
+! Iterative Polynomial (Aitken-Neville Algorithm)
 !
-        Else If ( this%Algorithm .eq. BiLinear ) Then
+        Else If ( this%Algorithm .eq. Iterative_Polynomial ) Then
 !
-           Error Stop "Interpolation: The BiLinear algorithmhas not been implemented"
-!
-! BiCubic
-!
-        Else If ( this%Algorithm .eq. BiCubic ) Then
-!
-           Error Stop "Interpolation: The BiCubic algorithm has not been implemented"
-!
-! Radial Basis Functions
-!
-        Else If ( this%Algorithm .eq. RBF ) Then
-!
-           Error Stop "Interpolation: The Radial Basis Function algorithm has not been implemented"
-!
-! Hermit
-!
-        Else If ( this%Algorithm .eq. Hermit ) Then
-!
-           Error Stop "Interpolation: The Hermite algorithm has not been implemented"
-!
-! Trigonometric
-!
-        Else If ( this%Algorithm .eq. Trigonometric ) Then
-!
-           Error Stop "Interpolation: The Trigonometric algorithm has not been implemented"
-!
-! User based functions
-!
-        Else If ( this%Algorithm .eq. User_Function ) Then
-!
-           Error Stop "Interpolation: The Function algorithm has not been implemented"
+           X = X0
+           Dimen = 1
+           If ( Present ( Y0 ) ) Then
+              Y = Y0
+              Dimen = 2
+           End If
+           If ( Present ( Z0 ) ) Then
+              Z = Z0
+              Dimen = 3
+           End If
+           If ( Dimen .eq. 1 ) F0 = this%Aitken_Neville_1D ( X       )
+           If ( Dimen .eq. 2 ) F0 = this%Aitken_Neville_2D ( X, Y    )
+           If ( Dimen .eq. 3 ) F0 = this%Aitken_Neville_3D ( X, Y, Z )
 !
         End If
 !

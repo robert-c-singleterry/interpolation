@@ -4,112 +4,6 @@ Submodule ( interpolation_data_mod ) interpolation_lagrange_smod
 !
 Contains
 !
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Set the Lagrange order for 1D data
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!
-  Module Procedure set_order_1
-!
-     If ( this%Algo  .and.  this%fun ) Then
-!
-        If ( ( IORDERX .ne. 1_ikind )  .and.  ( IORDERX .ne. 2_ikind ) ) Then
-           Write ( *, '(a)' ) 'set_order_1: IORDERX does not equal 1 or 2'
-           Success = .false.
-           Return
-        End If
-!
-        this%IORIN = IORDERX
-        this%IOREX = IORDERX
-        this%Ord = .true.
-        Success = .true.
-!
-     Else
-!
-        Write ( *, '(a)' ) 'set_order_1: set_algorithm nor set_function was run'
-        Success = .false.
-        Return
-!
-     End If
-!
-   End Procedure set_order_1
-!
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Set the Lagrange order for 2D data
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!
-  Module Procedure set_order_2
-!
-     If ( this%Algo  .and.  this%fun ) Then
-!
-        If ( ( IORDERX .ne. 1_ikind )  .and.  ( IORDERX .ne. 2_ikind ) ) Then
-           Write ( *, '(a)' ) 'set_order_2: IORDERX does not equal 1 or 2'
-           Success = .false.
-           Return
-        End If
-!
-        If ( ( IORDERY .ne. 1_ikind )  .and.  ( IORDERY .ne. 2_ikind ) ) Then
-           Write ( *, '(a)' ) 'set_order_2: IORDERY does not equal 1 or 2'
-           Success = .false.
-           Return
-        End If
-!
-        this%IORDER2(1) = IORDERX
-        this%IORDER2(2) = IORDERY
-        this%Ord = .true.
-        Success = .true.
-!
-     Else
-!
-        Write ( *, '(a)' ) 'set_order_2: set_algorithm nor set_function was run'
-        Success = .false.
-        Return
-!
-     End If
-!
-  End Procedure set_order_2
-!
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Set the Lagrange order for 3D data
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!
-  Module Procedure set_order_3
-!
-     If ( this%Algo  .and.  this%fun ) Then
-!
-        If ( ( IORDERX .ne. 1_ikind )  .and.  ( IORDERX .ne. 2_ikind ) ) Then
-           Write ( *, '(a)' ) 'set_order_3: IORDERX does not equal 1 or 2'
-           Success = .false.
-           Return
-        End If
-!
-        If ( ( IORDERY .ne. 1_ikind )  .and.  ( IORDERY .ne. 2_ikind ) ) Then
-           Write ( *, '(a)' ) 'set_order_3: IORDERY does not equal 1 or 2'
-           Success = .false.
-           Return
-        End If
-!
-        If ( ( IORDERZ .ne. 1_ikind )  .and.  ( IORDERZ .ne. 2_ikind ) ) Then
-           Write ( *, '(a)' ) 'set_order_3: IORDERZ does not equal 1 or 2'
-           Success = .false.
-           Return
-        End If
-!
-        this%IORDER3(1) = IORDERX
-        this%IORDER3(2) = IORDERY
-        this%IORDER3(3) = IORDERZ
-        this%Ord = .true.
-        Success = .true.
-!
-     Else
-!
-        Write ( *, '(a)' ) 'set_order_3: set_algorithm nor set_function was run'
-        Success = .false.
-        Return
-!
-     End If
-!
-  End Procedure set_order_3
-!
 !****************************************************************************************************
 ! Function IUNI uses a 1st or 2nd order Lagrangian interpolation or extrapolation (IORDER)
 !     for a monovariate function F(X)
@@ -117,7 +11,7 @@ Contains
 ! Call ID%set_function ( X, F )
 ! Call ID%set_order ( IORDER )
 ! F0 = ID%Interpolate ( X0 )
-! Call ID%clear ( )
+! Call ID%reset ( )
 !
 ! This is modified version of IUNI from Langley Math Library for Modern Fortran
 !****************************************************************************************************
@@ -254,7 +148,7 @@ Contains
 ! Call ID%setfunction ( X, Y, F )
 ! Call ID%set_order ( IORDERX, IORDERY )
 ! F0 = ID%Interpolate ( X0, Y0 )
-! Call ID%clear ( )
+! Call ID%reset ( )
 !     
 ! This is an updated/modified version of IBI taken from LaRC math library
 !
@@ -329,7 +223,7 @@ Contains
 ! Call ID%set_function ( X, Y, Z , F )
 ! Call ID%set_order ( IORDERX, IORDERY, IORDERZ )
 ! F0 = ID%Interpolate ( X0, Y0, Z0 )
-! Call ID%clear ( )
+! Call ID%reset ( )
 !     
 ! This is a modified/updated version of ITRI taken from LaRC math library
 !

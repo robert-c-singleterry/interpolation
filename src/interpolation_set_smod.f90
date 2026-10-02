@@ -5,26 +5,32 @@ Submodule ( interpolation_data_mod ) interpolation_set_smod
 Contains
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Set the algorithm
+! Set the algorithms
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  Module Procedure set_Algorithm
+  Module Procedure set_Algorithm_Lagrange
+     this%Algorithm = Lagrange
+     this%Algo = .true.
+     Success = .true.
+  End Procedure set_Algorithm_Lagrange
 !
-     If ( Algorithm .lt. First_Method  .and.  Algorithm .gt. Last_Method ) Then
+  Module Procedure set_Algorithm_Cubic_Spline
+     this%Algorithm = Cubic_Spline
+     this%Algo = .true.
+     Success = .true.
+  End Procedure set_Algorithm_Cubic_Spline
 !
-        Write (*,'(a,i1)') 'Invalid Algorithm: ', Algorithm
-        Write (*,'(a,i1,a,i1)') '  Must be between ', First_Method, ' and ', Last_Method
-        Success = .false.
+  Module Procedure set_Algorithm_Linear
+     this%Algorithm = Linear_Interpolation
+     this%Algo = .true.
+     Success = .true.
+  End Procedure set_Algorithm_Linear
 !
-     Else
-!
-        this%Algorithm = Algorithm
-        this%Algo = .true.
-        Success = .true.
-!
-     End If
-!
-  End Procedure set_Algorithm
+  Module Procedure set_Algorithm_Polynomial
+     this%Algorithm = Iterative_Polynomial
+     this%Algo = .true.
+     Success = .true.
+  End Procedure set_Algorithm_Polynomial
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Set the 1D data and calculate the Cubic Spline Coefficients if necessary
@@ -224,6 +230,7 @@ Contains
         this%IPT3 = 1_ikind
         this%Fun = .true.
         Success = .true.
+        Return
 !
      Else
 !
@@ -234,5 +241,137 @@ Contains
      End If
 !
   End Procedure set_function_3
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Set the Lagrange/Linear order for data
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  Module Procedure set_order_1
+!
+     If ( this%Algo  .and.  this%fun ) Then
+!
+        If ( this%Algorithm .eq. Lagrange ) Then
+!
+           If ( ( IORDERX .ne. 1_ikind )  .and.  ( IORDERX .ne. 2_ikind ) ) Then
+              Write ( *, '(a)' ) 'set_order_1: IORDERX does not equal 1 or 2 for Lagrange'
+              Success = .false.
+              Return
+           End If
+!
+           this%IORIN = IORDERX
+           this%IOREX = IORDERX
+!
+        Else
+!
+           Write ( *, '(a)' ) 'set_order_1: do not use for anything but the Lagrange algorithm'
+!
+        End If
+!
+        this%Ord = .true.
+        Success = .true.
+!
+     Else
+!
+        Write ( *, '(a)' ) 'set_order_1: set_algorithm nor set_function was run'
+        Success = .false.
+!
+     End If
+!
+   End Procedure set_order_1
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Set the Lagrange order for 2D data
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  Module Procedure set_order_2
+!
+     If ( this%Algo  .and.  this%fun ) Then
+!
+        If ( this%Algorithm .eq. Lagrange ) Then
+!
+           If ( ( IORDERX .ne. 1_ikind )  .and.  ( IORDERX .ne. 2_ikind ) ) Then
+              Write ( *, '(a)' ) 'set_order_2: IORDERX does not equal 1 or 2'
+              Success = .false.
+              Return
+           End If
+!
+           If ( ( IORDERY .ne. 1_ikind )  .and.  ( IORDERY .ne. 2_ikind ) ) Then
+              Write ( *, '(a)' ) 'set_order_2: IORDERY does not equal 1 or 2'
+              Success = .false.
+              Return
+           End If
+!
+           this%IORDER2(1) = IORDERX
+           this%IORDER2(2) = IORDERY
+!
+        Else
+!
+           Write ( *, '(a)' ) 'set_order_2: do not use for anything but the Lagrange algorithm'
+!
+        End If
+!
+        this%Ord = .true.
+        Success = .true.
+!
+     Else
+!
+        Write ( *, '(a)' ) 'set_order_2: set_algorithm nor set_function was run'
+        Success = .false.
+!
+     End If
+!
+  End Procedure set_order_2
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Set the Lagrange order for 3D data
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  Module Procedure set_order_3
+!
+     If ( this%Algo  .and.  this%fun ) Then
+!
+        If ( this%Algorithm .eq. Lagrange ) Then
+!
+           If ( ( IORDERX .ne. 1_ikind )  .and.  ( IORDERX .ne. 2_ikind ) ) Then
+              Write ( *, '(a)' ) 'set_order_3: IORDERX does not equal 1 or 2'
+              Success = .false.
+              Return
+           End If
+!
+           If ( ( IORDERY .ne. 1_ikind )  .and.  ( IORDERY .ne. 2_ikind ) ) Then
+              Write ( *, '(a)' ) 'set_order_3: IORDERY does not equal 1 or 2'
+              Success = .false.
+              Return
+           End If
+!
+           If ( ( IORDERZ .ne. 1_ikind )  .and.  ( IORDERZ .ne. 2_ikind ) ) Then
+              Write ( *, '(a)' ) 'set_order_3: IORDERZ does not equal 1 or 2'
+              Success = .false.
+              Return
+           End If
+!
+           this%IORDER3(1) = IORDERX
+           this%IORDER3(2) = IORDERY
+           this%IORDER3(3) = IORDERZ
+!
+        Else
+!
+           Write ( *, '(a)' ) 'set_order_3: do not use for anything but the Lagrange algorithm'
+!
+        End If
+!
+        this%Ord = .true.
+        Success = .true.
+        Return
+!
+     Else
+!
+        Write ( *, '(a)' ) 'set_order_3: set_algorithm nor set_function was run'
+        Success = .false.
+        Return
+!
+     End If
+!
+  End Procedure set_order_3
 !
 End Submodule interpolation_set_smod

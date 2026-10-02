@@ -1,12 +1,10 @@
 # Description
 
-This project interpolates a data table by Lagrange in 1D, 2D, or 3D or by Cubic Spline in 1D.
+This project interpolates a data table by Lagrange in 1D, 2D, or 3D, by Cubic Spline in 1D, by Iterative Polynomial (Aitken-Neville) in 1D, 2D or 3D, or by Linear interpolation in 1D, 2D, or 3D.
 
-Spline agorithms are modified from ww2.odu.edu/~agodunov/computing/programs/book2/Ch01/spline.f90
+Spline agorithms are modified from ww2.odu.edu/~agodunov/computing/programs/book2/Ch01/spline.f90.  IUNI, IBI, and ITRI are from the Langley Math Library for Modern Fortran and modified for use here.  These function need QXZ115, QXZ116, and QXZ117 from the same library.  The iterative polynomial and linear algorithms are from Google AI.
 
-IUNI, IBI, and ITRI are from the Langley Math Library for Modern Fortran and modified for use here.  These function need QXZ115, QXZ116, and QXZ117 from the same library.
-
-Extrapolations by both algorithms are highly dubious!  Working on algorithms that will predict extrapolations better.
+Extrapolations by ALL algorithms are highly dubious!  However, because of the search algorithm in the Linear algorithms, no extrapolation is currently performed
 
 # Objects Created
 
@@ -14,10 +12,11 @@ Objects created
 - Interpolation_Data
 
 Public functions
-- set_Algorithm ( Algorithm )
-   * Algorithm - ikind: algorithm to execute (see public data):
-      - (Interpolation_Data)%Lagrange
-      - (Interpolation_Data)%Cubic Spline
+- set_Algorithm_Lagrange ()
+   * Result - log: Success flag
+- set_Algorithm_Cubic_Spline ()
+   * Result - log: Success flag
+- set_Algorithm_Linear ()
    * Result - log: Success flag
 - set_function ( X, F )
    * X      - rkind, alloc, dimen(:): the independant data for X and must be in acending order
@@ -62,8 +61,7 @@ Public functions
    * Result - log: Success flag
 
 Public data
-- Lagrange
-- Cubic Spline
+- none
 
 # Use
 
@@ -72,26 +70,41 @@ Use kind_parameters_mod
 Use interpolation_data_mod
 !
 Real(KIND=rkind)                                :: X0=5.0_rkind, Y0=6.0_rkind, Z0=7.0_rkind, F0
-Real(KIND=rkind), Allocatable, Dimension(:)     :: X1, X3, Y3, Z3
+Real(KIND=rkind), Allocatable, Dimension(:)     :: X, Y, Z
 Real(KIND=rkind), Allocatable, Dimension(:)     :: F1
+Real(KIND=rkind), Allocatable, Dimension(:,:)   :: F2
 Real(KIND=rkind), Allocatable, Dimension(:,:,:) :: F3
 !
 Type ( Interpolation_Data ) :: ID
 !
-! Read/generate X3, Y3, Z3, and F3
+! Read/generate X, Y, Z, and F3
 !
-If ( .not. ID%set_Algorithm ( Lagrange )  .or.  .not. ID%set_function ( X3, Y3, Z3, F3 )  .or.  .not. ID%set_order ( 2, 2, 2 ) ) Then
+If ( .not. ID%set_Algorithm_Largrange()  .or.  .not. ID%set_function ( X, Y, Z, F3 )  .or.  .not. ID%set_order ( 2, 2, 2 ) ) Then
    F0 = ID%Interpolate ( X0, Y0, Z0 )
    If ( .not. ID%reset() ) Error Stop "Data reset failed"
 End If
 !
-! Read/generate X1 and F1
+! Read/generate X and F1
 !
-If ( .not. ID%set_Algorithm ( Cubic_Spline )  .or.  .not. ID%set_function ( X1, F1 ) ) Then
+If ( .not. ID%set_Algorithm_Cubic_Spline()  .or.  .not. ID%set_function ( X, F1 ) ) Then
    F0 = ID%Interpolate ( X0 )
    If ( .not. ID%reset() ) Error Stop "Data reset failed"
 End If
-```
+!
+! Read/generate X, Y, and F2
+!
+If ( .not. ID%set_Algorithm_Linear()  .or.  .not. ID%set_function ( X, Y, F2 ) ) Then
+   F0 = ID%Interpolate ( X0, Y0 )
+   If ( .not. ID%reset() ) Error Stop "Data reset failed"
+End If
+!
+! Read/generate X, Y, Z, and F3
+!
+If ( .not. ID%set_Algorithm_Polynomial()  .or.  .not. ID%set_function ( X, Y, Z, F3 ) ) Then
+   F0 = ID%Interpolate ( X0, Y0, Z0 )
+   If ( .not. ID%reset() ) Error Stop "Data reset failed"
+End If`
+``
 
 # Called Objects
 
@@ -103,8 +116,8 @@ No extra testing is used.
 
 # Left to do
 
-1. make Lagrange/Cubic_Spline NOT public Parameters.  get_<constant>?
-2. add more interpolation algorithms
+1. add more interpolation algorithms
+2. extend the linear algorithm to extrapolate values
 3. make work for AVX
 4. make work for gfortran coarrays (OpenMP)
 5. make work for ifx coarrays (MPI)
