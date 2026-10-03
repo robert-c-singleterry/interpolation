@@ -45,7 +45,7 @@ Module interpolation_data_mod
 !
     Procedure, Private :: Linear, Bilinear, TriLinear
 !
-    Procedure, Private :: Aitken_Neville_1D, Aitken_Neville_2D, Aitken_Neville_3D
+    Procedure, Private :: AN_1D, Aitken_Neville_1D, Aitken_Neville_2D, Aitken_Neville_3D
 !
   End type Interpolation_Data
 !
@@ -244,6 +244,18 @@ Module interpolation_data_mod
        Real(KIND=rkind),               Intent(in)    :: X0
        Real(KIND=rkind)                              :: F0
      End Function Aitken_Neville_1D
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Private: 1D Iterative Polynomial Interpolation_Data
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+     Module Function AN_1D ( this, X, F, X0 )  Result ( F0 )
+       Implicit None
+       Class ( Interpolation_Data ),   Intent(inout) :: this
+       Real(KIND=rkind), Dimension(:), Intent(in)    :: X, F
+       Real(KIND=rkind),               Intent(in)    :: X0
+       Real(KIND=rkind)                              :: F0
+     End Function AN_1D
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Private: 2D Iterative Polynomial Interpolation_Data

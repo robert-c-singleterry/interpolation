@@ -40,7 +40,7 @@ Contains
      If ( X0 .gt. this%X(Size(this%X)) ) Error Stop "XO is greater than the largest data point. This Algorithm does not perform extrapolation."
 !
      If ( Y0 .lt. this%Y(1)            ) Error Stop "YO is less than the smallest data point. This Algorithm does not perform extrapolation."
-     If ( Y0 .gt. this%Y(Size(this%X)) ) Error Stop "YO is greater than the largest data point. This Algorithm does not perform extrapolation."
+     If ( Y0 .gt. this%Y(Size(this%Y)) ) Error Stop "YO is greater than the largest data point. This Algorithm does not perform extrapolation."
 !
      Do i = 2, Size(this%X)
         If ( X0 .lt. this%X(i) ) Then
@@ -79,7 +79,7 @@ Contains
      If ( X0 .gt. this%X(Size(this%X)) ) Error Stop "XO is greater than the largest data point. This Algorithm does not perform extrapolation."
 !
      If ( Y0 .lt. this%Y(1)            ) Error Stop "YO is less than the smallest data point. This Algorithm does not perform extrapolation."
-     If ( Y0 .gt. this%Y(Size(this%X)) ) Error Stop "YO is greater than the largest data point. This Algorithm does not perform extrapolation."
+     If ( Y0 .gt. this%Y(Size(this%Y)) ) Error Stop "YO is greater than the largest data point. This Algorithm does not perform extrapolation."
 !
      If ( Z0 .lt. this%Z(1)            ) Error Stop "ZO is less than the smallest data point. This Algorithm does not perform extrapolation."
      If ( Z0 .gt. this%Z(Size(this%Z)) ) Error Stop "ZO is greater than the largest data point. This Algorithm does not perform extrapolation."
