@@ -12,17 +12,28 @@ Contains
 !
   Module Procedure Cubic_Spline_2D
 !
-     Integer(KIND=ikind)                         :: j
-     Real(KIND=rkind), Allocatable, Dimension(:) :: f_x, b, c, d
+     Integer(KIND=ikind)                         :: i, j
+     Real(KIND=rkind), Allocatable, Dimension(:) :: f_x, b, c, d, f
 !
      Allocate ( f_x(this%N2(2)) )
      Do j = 1, this%N2(2)
-        f_x(j) = splint ( this%X, this%F2(:,j), this%N2(1), this%B_2D(:,j), this%C_2D(:,j), this%D_2D(:,j), Y0 )
+        Allocate ( b(this%N2(1)) )
+        Allocate ( c(this%N2(1)) )
+        Allocate ( d(this%N2(1)) )
+        Allocate ( f(this%N2(1)) )
+        Do i = 1, this%N2(1)
+           b(i) = this%B_2D(i,j)
+           c(i) = this%C_2D(i,j)
+           d(i) = this%D_2D(i,j)
+           f(i) = this%F2  (i,j)
+        End Do
+        f_x(j) = splint ( this%X, f, this%N2(1), b, c, d, Y0 )
+        Deallocate ( b, c, d, f )
      End Do
 !
      Call spline ( this%Y, f_x, this%N2(2), b, c, d     )
      F0 = splint ( this%Y, f_x, this%N2(2), b, c, d, X0 )
-     Deallocate ( b, c, d )
+     Deallocate ( b, c, d, f_x )
 !
   End    Procedure Cubic_Spline_2D
 !
@@ -33,12 +44,21 @@ Contains
      Integer(KIND=ikind)                           :: j, k
      Real(KIND=rkind), Allocatable, Dimension(:  ) :: f_z
      Real(KIND=rkind), Allocatable, Dimension(:,:) :: f_yz
-     Real(KIND=rkind), Allocatable, Dimension(:)   :: b, c, d
+     Real(KIND=rkind), Allocatable, Dimension(:)   :: b, c, d, f
 !
      Allocate ( f_yz(this%N3(2),this%N3(3)) )
      Do k = 1, this%N3(3)
         Do j = 1, this%N3(2)
-           f_yz(j,k) = splint ( this%X, this%F3(:,j,k), this%N3(1), this%B_3D(:,j,k), this%C_3D(:,j,k), this%D_3D(:,j,k), X0 )
+           Allocate ( b(this%N3(1)) )
+           Allocate ( c(this%N3(1)) )
+           Allocate ( d(this%N3(1)) )
+           Allocate ( f(this%N3(1)) )
+           b(:) = this%B_3D(:,j,k)
+           c(:) = this%C_3D(:,j,k)
+           d(:) = this%D_3D(:,j,k)
+           f(:) = this%F3  (:,j,k)
+           f_yz(j,k) = splint ( this%X, f, this%N3(1), b, c, d, X0 )
+           Deallocate ( b, c, d, f )
         End Do
      End Do
 !
@@ -67,18 +87,20 @@ Contains
   Module Procedure Cubic_Spline_2D_Coeff
 !
      Integer(KIND=ikind)                         :: j
-     Real(KIND=rkind), Allocatable, Dimension(:) :: b, c, d
+     Real(KIND=rkind), Allocatable, Dimension(:) :: b, c, d, f
 !
      Allocate ( this%B_2D(this%N2(1),this%N2(2)) )
      Allocate ( this%C_2D(this%N2(1),this%N2(2)) )
      Allocate ( this%D_2D(this%N2(1),this%N2(2)) )
 !
      Do j = 1, this%N2(2)
-        Call spline ( this%X, this%F2(:,j), this%N2(1), b, c, d )
+        Allocate ( F(this%N2(1)) )
+        f(:) = this%F2(:,j)
+        Call spline ( this%X, F, this%N2(1), b, c, d )
         this%B_2D(:,j) = b
         this%C_2D(:,j) = c
         this%D_2D(:,j) = d
-        Deallocate ( b, c, d )
+        Deallocate ( b, c, d, f )
      End Do
 !
      Success = .true.
@@ -89,8 +111,8 @@ Contains
 !
   Module Procedure Cubic_Spline_3D_Coeff
 !
-     Integer(KIND=ikind) :: j, k
-     Real(KIND=rkind), Allocatable, Dimension(:) :: b, c, d
+     Integer(KIND=ikind)                         :: i, j, k
+     Real(KIND=rkind), Allocatable, Dimension(:) :: b, c, d, f
 !
      Allocate ( this%B_3D(this%N3(1),this%N3(2),this%N3(3)) )
      Allocate ( this%C_3D(this%N3(1),this%N3(2),this%N3(3)) )
@@ -98,11 +120,13 @@ Contains
 !
      Do k = 1, this%N3(3)
         Do j = 1, this%N3(2)
-           Call spline ( this%X, this%F3(:,j,k), this%N3(1), b, c, d )
+           Allocate ( f(this%N3(1)) )
+           f(:) = this%F3(:,j,k)
+           Call spline ( this%X, f, this%N3(1), b, c, d )
            this%B_3D(:,j,k) = b
            this%C_3D(:,j,k) = c
            this%D_3D(:,j,k) = d
-           Deallocate ( b, c, d )
+           Deallocate ( b, c, d,f )
         End Do
      End Do
 !
@@ -112,7 +136,7 @@ Contains
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  Function splint ( x_in, y_in, n, b_in, c_in, d_in, x0 ) Result ( f0 )
+  Pure Function splint ( x_in, y_in, n, b_in, c_in, d_in, x0 ) Result ( f0 )
 !
     Implicit None
 !
@@ -171,7 +195,6 @@ Contains
     Allocate ( b(n), source=0.0_rkind )
     Allocate ( c(n), source=0.0_rkind )
     Allocate ( d(n), source=0.0_rkind )
-!
 !
 ! check input
 !
@@ -238,6 +261,8 @@ Contains
        d(n) = d(n-1)
 !
     End If
+!
+    Deallocate ( x, y )
 !
   End Subroutine spline
 !

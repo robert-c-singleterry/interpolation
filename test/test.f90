@@ -35,11 +35,11 @@ Program test
 ! Statement Functions
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  REFunc  (g,e) = abs(g-e)/abs(e)
+  REFunc  (x0,y0) = abs(x0-y0)/abs(y0)
 !
-  Func1   (x    ) = x*x
-  Func2   (x,y  ) = x*x + y*y
-  Func3   (x,y,z) = x*x + y*y + z*z
+  Func1   (x0      ) = x0*x0
+  Func2   (x0,y0   ) = x0*x0 + y0*y0
+  Func3   (x0,y0,z0) = x0*x0 + y0*y0 + z0*z0
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Set up increasing X independant variable
