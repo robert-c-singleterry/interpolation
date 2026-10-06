@@ -72,25 +72,22 @@ Contains
               Allocate ( this%F1(this%N1), Source=F )
            End If
 !
-           this%IPT1 = 1_ikind
-           Success = .true.
+           this%IPT1 = 0_ikind
 !
         End If
 !
         If ( this%Algorithm .eq. Cubic_Spline ) Then
 !
-           If ( Allocated ( this%B ) ) Then
-              Write ( *, '(a)' ) 'set_function_1: B,C,D for the Cubic Spline algorithm are already allocated'
+           If ( .not. this%Cubic_Spline_1D_Coeff () ) Then
+              Write ( *, '(a)' ) 'set_function_1: Cubic Spline 1D Coefficients failed'
               Success = .false.
               Return
-           Else
-              Allocate ( this%B(this%N1), this%C(this%N1), this%D(this%N1) )
-              Success = this%CSpline_Coeff ( this%X, this%F1, this%B, this%C, this%D, this%N1 )
            End If
 !
         End If
 !
         this%Fun = .true.
+        Success = .true.
 !
      Else
 !
@@ -152,9 +149,19 @@ Contains
               Allocate ( this%F2(this%N2(1),this%N2(2)), Source=F )
            End If
 !
+           this%IPT2 = 0_ikind
+!
         End If
 !
-        this%IPT2 = 1_ikind
+        If ( this%Algorithm .eq. Cubic_Spline ) Then
+!
+           If ( .not. this%Cubic_Spline_2D_Coeff () ) Then
+              Write ( *, '(a)' ) 'set_function_2: Cubic Spline 2D Coefficients failed'
+              Success = .false.
+              Return
+           End If
+        End If
+!
         this%Fun = .true.
         Success = .true.
 !
@@ -225,12 +232,22 @@ Contains
               Allocate ( this%F3(this%N3(1),this%N3(2),this%N3(3)), Source=F )
            End If
 !
+           this%IPT3 = 0_ikind
+!
         End If
 !
-        this%IPT3 = 1_ikind
+        If ( this%Algorithm .eq. Cubic_Spline ) Then
+!
+           If ( .not. this%Cubic_Spline_3D_Coeff () ) Then
+              Write ( *, '(a)' ) 'set_function_3: Cubic Spline 3D Coefficients failed'
+              Success = .false.
+              Return
+           End If
+!
+        End If
+!
         this%Fun = .true.
         Success = .true.
-        Return
 !
      Else
 !
@@ -252,7 +269,7 @@ Contains
 !
         If ( this%Algorithm .eq. Lagrange ) Then
 !
-           If ( ( IORDERX .ne. 1_ikind )  .and.  ( IORDERX .ne. 2_ikind ) ) Then
+           If ( ( IORDERX .lt. 1_ikind )  .or.  ( IORDERX .gt. 2_ikind ) ) Then
               Write ( *, '(a)' ) 'set_order_1: IORDERX does not equal 1 or 2 for Lagrange'
               Success = .false.
               Return
@@ -289,13 +306,13 @@ Contains
 !
         If ( this%Algorithm .eq. Lagrange ) Then
 !
-           If ( ( IORDERX .ne. 1_ikind )  .and.  ( IORDERX .ne. 2_ikind ) ) Then
+           If ( ( IORDERX .lt. 1_ikind )  .or.  ( IORDERX .gt. 2_ikind ) ) Then
               Write ( *, '(a)' ) 'set_order_2: IORDERX does not equal 1 or 2'
               Success = .false.
               Return
            End If
 !
-           If ( ( IORDERY .ne. 1_ikind )  .and.  ( IORDERY .ne. 2_ikind ) ) Then
+           If ( ( IORDERY .lt. 1_ikind )  .or.  ( IORDERY .gt. 2_ikind ) ) Then
               Write ( *, '(a)' ) 'set_order_2: IORDERY does not equal 1 or 2'
               Success = .false.
               Return
@@ -332,19 +349,19 @@ Contains
 !
         If ( this%Algorithm .eq. Lagrange ) Then
 !
-           If ( ( IORDERX .ne. 1_ikind )  .and.  ( IORDERX .ne. 2_ikind ) ) Then
+           If ( ( IORDERX .lt. 1_ikind )  .or.  ( IORDERX .gt. 2_ikind ) ) Then
               Write ( *, '(a)' ) 'set_order_3: IORDERX does not equal 1 or 2'
               Success = .false.
               Return
            End If
 !
-           If ( ( IORDERY .ne. 1_ikind )  .and.  ( IORDERY .ne. 2_ikind ) ) Then
+           If ( ( IORDERY .lt. 1_ikind )  .or.  ( IORDERY .gt. 2_ikind ) ) Then
               Write ( *, '(a)' ) 'set_order_3: IORDERY does not equal 1 or 2'
               Success = .false.
               Return
            End If
 !
-           If ( ( IORDERZ .ne. 1_ikind )  .and.  ( IORDERZ .ne. 2_ikind ) ) Then
+           If ( ( IORDERZ .lt. 1_ikind )  .or.  ( IORDERZ .gt. 2_ikind ) ) Then
               Write ( *, '(a)' ) 'set_order_3: IORDERZ does not equal 1 or 2'
               Success = .false.
               Return

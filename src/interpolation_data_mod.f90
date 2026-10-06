@@ -16,10 +16,10 @@ Module interpolation_data_mod
      Integer(KIND=ikind)                             :: N1, IORIN, IOREX, IPT1
      Integer(KIND=ikind),           Dimension(2)     :: N2, IORDER2, IPT2
      Integer(KIND=ikind),           Dimension(3)     :: N3, IORDER3, IPT3
-     Real(KIND=rkind), Allocatable, Dimension(:)     :: X, Y, Z, B, C, D
-     Real(KIND=rkind), Allocatable, Dimension(:)     :: F1
-     Real(KIND=rkind), Allocatable, Dimension(:,:)   :: F2
-     Real(KIND=rkind), Allocatable, Dimension(:,:,:) :: F3
+     Real(KIND=rkind), Allocatable, Dimension(:)     :: X, Y, Z
+     Real(KIND=rkind), Allocatable, Dimension(:)     :: F1, B_1D, C_1D, D_1D
+     Real(KIND=rkind), Allocatable, Dimension(:,:)   :: F2, B_2D, C_2D, D_2D
+     Real(KIND=rkind), Allocatable, Dimension(:,:,:) :: F3, B_3D, C_3D, D_3D
      Logical                                         :: Fun=.false., Ord=.false., Algo=.false.
 !
   Contains
@@ -37,15 +37,24 @@ Module interpolation_data_mod
     Procedure, Private ::                 set_function_1, set_function_2, set_function_3
     Generic,   Public  :: set_function => set_function_1, set_function_2, set_function_3
 !
+! Lagrange Algorithm
+!
     Procedure, Private :: IUNI, IBI, ITRI
     Procedure, Private ::                 set_order_1,    set_order_2,    set_order_3
     Generic,   Public  :: set_order    => set_order_1,    set_order_2,    set_order_3
 !
-    Procedure, Private :: CSpline_Coeff, CSpline
+! Cubic Spline Algorithm
+!
+    Procedure, Private :: Cubic_Spline_1D_Coeff, Cubic_Spline_2D_Coeff, Cubic_Spline_3D_Coeff
+    Procedure, Private :: Cubic_Spline_1D,       Cubic_Spline_2D,       Cubic_Spline_3D
+!
+! Linear Algorithm
 !
     Procedure, Private :: Linear, Bilinear, TriLinear
 !
-    Procedure, Private :: AN_1D, Aitken_Neville_1D, Aitken_Neville_2D, Aitken_Neville_3D
+! Iterative Polynomial (Aitken-Neville) Algorithm
+!
+    Procedure, Private :: Aitken_Neville_1D, Aitken_Neville_2D, Aitken_Neville_3D
 !
   End type Interpolation_Data
 !
@@ -122,28 +131,28 @@ Module interpolation_data_mod
      End Function set_function_3
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Public: set order data
+! Public: set order data for Lagrange
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
      Module Function set_order_1 ( this, IORDERX ) Result ( Success )
        Implicit None
-       Class ( Interpolation_Data ),  Intent(inout) :: this
-       Integer(KIND=ikind),           Intent(in)    :: IORDERX
-       Logical                                      :: Success
+       Class ( Interpolation_Data ), Intent(inout) :: this
+       Integer(KIND=ikind),          Intent(in)    :: IORDERX
+       Logical                                     :: Success
      End Function set_order_1
 !
      Module Function set_order_2 ( this, IORDERX, IORDERY ) Result ( Success )
        Implicit None
-       Class ( Interpolation_Data ),  Intent(inout) :: this
-       Integer(KIND=ikind),           Intent(in)    :: IORDERX, IORDERY
-       Logical                                      :: Success
+       Class ( Interpolation_Data ), Intent(inout) :: this
+       Integer(KIND=ikind),          Intent(in)    :: IORDERX, IORDERY
+       Logical                                     :: Success
      End Function set_order_2
 !
      Module Function set_order_3 ( this, IORDERX, IORDERY, IORDERZ ) Result ( Success )
        Implicit None
-       Class ( Interpolation_Data ),  Intent(inout) :: this
-       Integer(KIND=ikind),           Intent(in)    :: IORDERX, IORDERY, IORDERZ
-       Logical                                      :: Success
+       Class ( Interpolation_Data ), Intent(inout) :: this
+       Integer(KIND=ikind),          Intent(in)    :: IORDERX, IORDERY, IORDERZ
+       Logical                                     :: Success
      End Function set_order_3
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -158,7 +167,7 @@ Module interpolation_data_mod
      End Function Interpolate
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Private: 1D Interpolation_Data
+! Private: 1D Lagrange Interpolation_Data
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
      Module Function IUNI ( this, X0 )  Result ( F0 )
@@ -169,7 +178,7 @@ Module interpolation_data_mod
      End Function IUNI
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Private: 2D Interpolation_Data
+! Private: 2D Lagrange Interpolation_Data
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
      Module Function IBI ( this, X0, Y0 ) Result ( F0 )
@@ -180,7 +189,7 @@ Module interpolation_data_mod
      End Function IBI
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Private: 3D Interpolation_Data
+! Private: 3D Lagrange Interpolation_Data
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
      Module Function ITRI ( this, X0, Y0, Z0 ) Result ( F0 )
@@ -191,15 +200,37 @@ Module interpolation_data_mod
      End Function ITRI
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Private: CSpline Interpolation_Data
+! Private: 1D Cubic Spline Interpolation_Data
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-     Module Function CSpline ( this, X0 )  Result ( F0 )
+     Module Function Cubic_Spline_1D ( this, X0 )  Result ( F0 )
        Implicit None
-       Class ( Interpolation_Data ),   Intent(inout) :: this
-       Real(KIND=rkind),               Intent(in)    :: X0
-       Real(KIND=rkind)                              :: F0
-     End Function CSpline
+       Class ( Interpolation_Data ), Intent(inout) :: this
+       Real(KIND=rkind),             Intent(in)    :: X0
+       Real(KIND=rkind)                            :: F0
+     End Function Cubic_Spline_1D
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Private: 2D Cubic Spline Interpolation_Data
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+     Module Function Cubic_Spline_2D ( this, X0, Y0 )  Result ( F0 )
+       Implicit None
+       Class ( Interpolation_Data ), Intent(inout) :: this
+       Real(KIND=rkind),             Intent(in)    :: X0, Y0
+       Real(KIND=rkind)                            :: F0
+     End Function Cubic_Spline_2D
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Private: 3D Cubic Spline Interpolation_Data
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+     Module Function Cubic_Spline_3D ( this, X0, Y0, Z0 )  Result ( F0 )
+       Implicit None
+       Class ( Interpolation_Data ), Intent(inout) :: this
+       Real(KIND=rkind),             Intent(in)    :: X0, Y0, Z0
+       Real(KIND=rkind)                            :: F0
+     End Function Cubic_Spline_3D
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Private: Linear Interpolation_Data
@@ -207,9 +238,9 @@ Module interpolation_data_mod
 !
      Module Function Linear ( this, X0 )  Result ( F0 )
        Implicit None
-       Class ( Interpolation_Data ),   Intent(inout) :: this
-       Real(KIND=rkind),               Intent(in)    :: X0
-       Real(KIND=rkind)                              :: F0
+       Class ( Interpolation_Data ), Intent(inout) :: this
+       Real(KIND=rkind),             Intent(in)    :: X0
+       Real(KIND=rkind)                            :: F0
      End Function Linear
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -218,9 +249,9 @@ Module interpolation_data_mod
 !
      Module Function BiLinear ( this, X0, Y0 )  Result ( F0 )
        Implicit None
-       Class ( Interpolation_Data ),   Intent(inout) :: this
-       Real(KIND=rkind),               Intent(in)    :: X0, Y0
-       Real(KIND=rkind)                              :: F0
+       Class ( Interpolation_Data ), Intent(inout) :: this
+       Real(KIND=rkind),             Intent(in)    :: X0, Y0
+       Real(KIND=rkind)                            :: F0
      End Function BiLinear
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -229,9 +260,9 @@ Module interpolation_data_mod
 !
      Module Function TriLinear ( this, X0, Y0, Z0 )  Result ( F0 )
        Implicit None
-       Class ( Interpolation_Data ),   Intent(inout) :: this
-       Real(KIND=rkind),               Intent(in)    :: X0, Y0, Z0
-       Real(KIND=rkind)                              :: F0
+       Class ( Interpolation_Data ), Intent(inout) :: this
+       Real(KIND=rkind),             Intent(in)    :: X0, Y0, Z0
+       Real(KIND=rkind)                            :: F0
      End Function TriLinear
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -240,22 +271,10 @@ Module interpolation_data_mod
 !
      Module Function Aitken_Neville_1D ( this, X0 )  Result ( F0 )
        Implicit None
-       Class ( Interpolation_Data ),   Intent(inout) :: this
-       Real(KIND=rkind),               Intent(in)    :: X0
-       Real(KIND=rkind)                              :: F0
+       Class ( Interpolation_Data ), Intent(inout) :: this
+       Real(KIND=rkind),             Intent(in)    :: X0
+       Real(KIND=rkind)                            :: F0
      End Function Aitken_Neville_1D
-!
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Private: 1D Iterative Polynomial Interpolation_Data
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!
-     Module Function AN_1D ( this, X, F, X0 )  Result ( F0 )
-       Implicit None
-       Class ( Interpolation_Data ),   Intent(inout) :: this
-       Real(KIND=rkind), Dimension(:), Intent(in)    :: X, F
-       Real(KIND=rkind),               Intent(in)    :: X0
-       Real(KIND=rkind)                              :: F0
-     End Function AN_1D
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Private: 2D Iterative Polynomial Interpolation_Data
@@ -263,9 +282,9 @@ Module interpolation_data_mod
 !
      Module Function Aitken_Neville_2D ( this, X0, Y0 )  Result ( F0 )
        Implicit None
-       Class ( Interpolation_Data ),   Intent(inout) :: this
-       Real(KIND=rkind),               Intent(in)    :: X0, Y0
-       Real(KIND=rkind)                              :: F0
+       Class ( Interpolation_Data ), Intent(inout) :: this
+       Real(KIND=rkind),             Intent(in)    :: X0, Y0
+       Real(KIND=rkind)                            :: F0
      End Function Aitken_Neville_2D
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -274,24 +293,43 @@ Module interpolation_data_mod
 !
      Module Function Aitken_Neville_3D ( this, X0, Y0, Z0 )  Result ( F0 )
        Implicit None
-       Class ( Interpolation_Data ),   Intent(inout) :: this
-       Real(KIND=rkind),               Intent(in)    :: X0, Y0, Z0
-       Real(KIND=rkind)                              :: F0
+       Class ( Interpolation_Data ), Intent(inout) :: this
+       Real(KIND=rkind),             Intent(in)    :: X0, Y0, Z0
+       Real(KIND=rkind)                            :: F0
      End Function Aitken_Neville_3D
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Private: Support Functions
+! Private: 1D Cubic Spline Coefficients
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-     Module Function CSpline_Coeff ( this, x, y, b, c, d, n ) Result ( Success )
+     Module Function Cubic_Spline_1D_Coeff ( this ) Result ( success )
        Implicit None
        Class ( Interpolation_Data ), Intent(inout) :: this
-       Integer(KIND=ikind),            Intent(in)  :: n
-       Real(KIND=rkind), Dimension(n), Intent(in)  :: x, y
-       Real(KIND=rkind), Dimension(n), Intent(out) :: b, c, d
        Logical                                     :: Success
-     End Function CSpline_Coeff
+     End Function Cubic_Spline_1D_Coeff
 !
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Private: 2D Cubic Spline Coefficients
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+     Module Function Cubic_Spline_2D_Coeff ( this ) Result ( Success )
+       Implicit None
+       Class ( Interpolation_Data ), Intent(inout) :: this
+       Logical                                     :: Success
+     End Function Cubic_Spline_2D_Coeff
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Private: 3D Cubic Spline Coefficients
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+     Module Function Cubic_Spline_3D_Coeff ( this ) Result ( Success )
+       Implicit None
+       Class ( Interpolation_Data ), Intent(inout) :: this
+       Logical                                     :: Success
+     End Function Cubic_Spline_3D_Coeff
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Private: Determine if the data in monovarient (usually the X,Y, and/or Z axis data)
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
      Module Function Monovariate ( this, X )  Result ( Is_Mono )

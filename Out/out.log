@@ -1,1 +1,60 @@
+1D Lagrange order 1 interp     on nodes success with a tolerance 1.0E-14
+1D Lagrange order 1 interp not on nodes success with a tolerance 6.0E-01
+1D Lagrange order 1 extrap not on nodes success with a tolerance 2.0E-01
+ 
+1D Lagrange order 2 interp     on nodes success with a tolerance 1.0E-14
+1D Lagrange order 2 interp not on nodes success with a tolerance 1.0E-14
+1D Lagrange order 2 extrap not on nodes success with a tolerance 1.0E-14
+ 
+1D Linear           interp     on nodes success with a tolerance 1.0E-14
+1D Linear           interp not on nodes success with a tolerance 6.0E-01
+1D Linear           extrap not on nodes success with a tolerance 2.0E-01
+ 
+1D Polynomial       interp     on nodes success with a tolerance 1.0E-14
+1D Polynomial       interp not on nodes success with a tolerance 1.0E-14
+1D Polynomial       extrap not on nodes success with a tolerance 1.0E-14
+ 
+1D Cubic Spline     interp     on nodes success with a tolerance 1.0E-14
+1D Cubic Spline     interp not on nodes success with a tolerance 1.0E-14
+1D Cubic Spline     extrap not on nodes success with a tolerance 1.0E-14
+ 
+2D Lagrange order 1 interp     on nodes success with a tolerance 1.0E-14
+2D Lagrange order 1 interp not on nodes success with a tolerance 6.0E-01
+2D Lagrange order 1 extrap not on nodes success with a tolerance 4.0E-01
+ 
+2D Lagrange order 2 interp     on nodes success with a tolerance 1.0E-14
+2D Lagrange order 2 interp not on nodes success with a tolerance 1.0E-14
+2D Lagrange order 2 extrap not on nodes success with a tolerance 1.0E-14
+ 
+2D Linear           interp     on nodes success with a tolerance 1.0E-14
+2D Linear           interp not on nodes success with a tolerance 6.0E-01
+2D Linear           extrap not on nodes success with a tolerance 4.0E-01
+ 
+2D Polynomial       interp     on nodes success with a tolerance 1.0E-14
+2D Polynomial       interp not on nodes success with a tolerance 1.0E-14
+2D Polynomial       extrap not on nodes success with a tolerance 1.0E-14
+ 
+2D Cubic Spline     interp     on nodes success with a tolerance 1.0E-14
+2D Cubic Spline     interp not on nodes success with a tolerance 1.0E-14
+2D Cubic Spline     extrap not on nodes success with a tolerance 1.0E-14
+ 
+3D Lagrange order 1 interp     on nodes success with a tolerance 1.0E-14
+3D Lagrange order 1 interp not on nodes success with a tolerance 2.0E-01
+3D Lagrange order 1 extrap not on nodes success with a tolerance 5.0E-01
+ 
+3D Lagrange order 2 interp     on nodes success with a tolerance 1.0E-14
+3D Lagrange order 2 interp not on nodes success with a tolerance 1.0E-14
+3D Lagrange order 2 extrap not on nodes success with a tolerance 1.0E-12
+ 
+3D Linear           interp     on nodes success with a tolerance 1.0E+01
+3D Linear           interp not on nodes success with a tolerance 2.0E-01
+3D Linear           extrap not on nodes success with a tolerance 5.0E-01
+ 
+3D Polynomial       interp     on nodes success with a tolerance 1.0E-14
+3D Polynomial       interp not on nodes success with a tolerance 1.0E-14
+3D Polynomial       extrap not on nodes success with a tolerance 1.0E-14
+ 
+3D Cubic Spline     interp     on nodes success with a tolerance 1.0E-14
+3D Cubic Spline     interp not on nodes success with a tolerance 1.0E-14
+3D Cubic Spline     extrap not on nodes success with a tolerance 1.0E-14
  Test passed.

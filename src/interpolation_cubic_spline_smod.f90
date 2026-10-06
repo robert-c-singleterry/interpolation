@@ -4,80 +4,179 @@ Submodule ( interpolation_data_mod ) interpolation_cubic_spline_smod
 !
 Contains
 !
-!****************************************************************************************************
-! Algorithms from: ww2.odu.edu/~agodunov/computing/programs/book2/Ch01/spline.f90
-!****************************************************************************************************
+  Module Procedure Cubic_Spline_1D
+     F0 = splint ( this%X, this%F1, this%N1, this%B_1D, this%C_1D, this%D_1D, X0 )
+  End Procedure Cubic_Spline_1D
 !
-  Module Procedure CSpline
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-!======================================================================
-! function ispline evaluates the cubic spline interpolation at point z
-! ispline = y(i)+b(i)*(u-x(i))+c(i)*(u-x(i))**2+d(i)*(u-x(i))**3
-! where  x(i) <= X0 <= x(i+1)
-!----------------------------------------------------------------------
-! input:
-!   X0      = the abscissa at which the spline is to be evaluated
-!   b, c, d = arrays of spline coefficients computed by spline
-! output:
-!   ispline = interpolated value at point u
-!=======================================================================
+  Module Procedure Cubic_Spline_2D
 !
-    Integer(KIND=ikind) :: i, j, k
-    Real(KIND=rkind)    :: dx
+     Integer(KIND=ikind)                         :: j
+     Real(KIND=rkind), Allocatable, Dimension(:) :: f_x, b, c, d
 !
-!  binary search for for i, such that x(i) <= u <= x(i+1)
+     Allocate ( f_x(this%N2(2)) )
+     Do j = 1, this%N2(2)
+        f_x(j) = splint ( this%X, this%F2(:,j), this%N2(1), this%B_2D(:,j), this%C_2D(:,j), this%D_2D(:,j), Y0 )
+     End Do
+!
+     Call spline ( this%Y, f_x, this%N2(2), b, c, d     )
+     F0 = splint ( this%Y, f_x, this%N2(2), b, c, d, X0 )
+     Deallocate ( b, c, d )
+!
+  End    Procedure Cubic_Spline_2D
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  Module Procedure Cubic_Spline_3D
+!
+     Integer(KIND=ikind)                           :: j, k
+     Real(KIND=rkind), Allocatable, Dimension(:  ) :: f_z
+     Real(KIND=rkind), Allocatable, Dimension(:,:) :: f_yz
+     Real(KIND=rkind), Allocatable, Dimension(:)   :: b, c, d
+!
+     Allocate ( f_yz(this%N3(2),this%N3(3)) )
+     Do k = 1, this%N3(3)
+        Do j = 1, this%N3(2)
+           f_yz(j,k) = splint ( this%X, this%F3(:,j,k), this%N3(1), this%B_3D(:,j,k), this%C_3D(:,j,k), this%D_3D(:,j,k), X0 )
+        End Do
+     End Do
+!
+     Allocate ( f_z(this%N3(3)) )
+     Do k = 1, this%N3(3)
+        Call spline     ( this%Y, f_yz(:,k), this%N3(2), b, c, d )
+        f_z(k) = splint ( this%Y, f_yz(:,k), this%N3(2), b, c, d, Y0 )
+     End Do
+!
+!
+     Call spline ( this%Z, f_z, this%N3(3), b, c, d )
+     F0 = splint ( this%Z, f_z, this%N3(3), b, c, d, Z0 )
+     Deallocate ( b, c, d, f_z, f_yz )
+!
+  End    Procedure Cubic_Spline_3D
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  Module Procedure Cubic_Spline_1D_Coeff
+     Call spline ( this%X, this%F1, this%N1, this%B_1D, this%C_1D, this%D_1D )
+     Success = .true.
+  End Procedure Cubic_Spline_1D_Coeff
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  Module Procedure Cubic_Spline_2D_Coeff
+!
+     Integer(KIND=ikind)                         :: j
+     Real(KIND=rkind), Allocatable, Dimension(:) :: b, c, d
+!
+     Allocate ( this%B_2D(this%N2(1),this%N2(2)) )
+     Allocate ( this%C_2D(this%N2(1),this%N2(2)) )
+     Allocate ( this%D_2D(this%N2(1),this%N2(2)) )
+!
+     Do j = 1, this%N2(2)
+        Call spline ( this%X, this%F2(:,j), this%N2(1), b, c, d )
+        this%B_2D(:,j) = b
+        this%C_2D(:,j) = c
+        this%D_2D(:,j) = d
+        Deallocate ( b, c, d )
+     End Do
+!
+     Success = .true.
+!
+   End    Procedure Cubic_Spline_2D_Coeff
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  Module Procedure Cubic_Spline_3D_Coeff
+!
+     Integer(KIND=ikind) :: j, k
+     Real(KIND=rkind), Allocatable, Dimension(:) :: b, c, d
+!
+     Allocate ( this%B_3D(this%N3(1),this%N3(2),this%N3(3)) )
+     Allocate ( this%C_3D(this%N3(1),this%N3(2),this%N3(3)) )
+     Allocate ( this%D_3D(this%N3(1),this%N3(2),this%N3(3)) )
+!
+     Do k = 1, this%N3(3)
+        Do j = 1, this%N3(2)
+           Call spline ( this%X, this%F3(:,j,k), this%N3(1), b, c, d )
+           this%B_3D(:,j,k) = b
+           this%C_3D(:,j,k) = c
+           this%D_3D(:,j,k) = d
+           Deallocate ( b, c, d )
+        End Do
+     End Do
+!
+     Success = .true.
+!
+   End    Procedure Cubic_Spline_3D_Coeff
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+  Function splint ( x_in, y_in, n, b_in, c_in, d_in, x0 ) Result ( f0 )
+!
+    Implicit None
+!
+    Integer(KIND=ikind),               Intent(in) :: n
+    Real(KIND=rkind),    Dimension(:), Intent(in) :: x_in, y_in, b_in, c_in, d_in
+    Real(KIND=rkind),                  Intent(in) :: x0
+    Real(KIND=rkind)                              :: f0
+!
+    Integer(KIND=ikind)                           :: i, j, k
+    Real(KIND=rkind)                              :: dx
+    Real(KIND=rkind), Allocatable, Dimension(:)   :: x, y, b, c, d
+!
+    Allocate ( x(n), source=x_in )
+    Allocate ( y(n), source=y_in )
+    Allocate ( b(n), source=b_in )
+    Allocate ( c(n), source=c_in )
+    Allocate ( d(n), source=d_in )
 !
     i = 1_ikind
-    j = this%N1 + 1_ikind
-!
+    j = n + 1_ikind
     Do While ( j .gt. i+1_ikind )
-       k = (i+j)/2_ikind
-       If ( X0 .lt. this%X(k) ) Then
+       k = (i+j) / 2_ikind
+       If ( x0 .lt. x(k) ) Then
           j = k
        Else
           i = k
        End If
     End Do
 !
-!  evaluate spline interpolation
+    dx = x0 - x(i)
+    f0 = y(i) + dx * ( b(i) + dx * ( c(i) + dx * d(i) ) )
 !
-    dx = X0 - this%X(i)
-    F0 = this%F1(i) + dx * ( this%B(i) + dx * ( this%C(i) + dx * this%D(i) ) )
+    Deallocate ( x, y, b, c, d )
 !
-  End Procedure CSpline
+  End Function splint
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  Module Procedure CSpline_Coeff
+  Subroutine spline ( x_in, y_in, n, b, c, d )
 !
-!======================================================================
-!  Calculate the coefficients b(i), c(i), and d(i), i=1,2,...,n
-!  for cubic spline interpolation
-!  s(x) = y(i) + b(i)*(x-x(i)) + c(i)*(x-x(i))**2 + d(i)*(x-x(i))**3
-!  for  x(i) <= x <= x(i+1)
-!  Alex G: January 2010
-!----------------------------------------------------------------------
-!  input..
-!  x = the arrays of data abscissas (in strictly increasing order)
-!  y = the arrays of data ordinates
-!  n = size of the arrays xi() and yi() (n>=2)
-!  output..
-!  b, c, d  = arrays of spline coefficients
-!  comments ...
-!  spline.f90 program is based on fortran version of program spline.f
-!  the accompanying function ispline can be used for interpolation
-!======================================================================
+    Implicit None
 !
-    Integer(KIND=ikind) :: i, j, gap
-    Real(KIND=rkind)    :: h
+    Integer(KIND=ikind),                         Intent(in)  :: n
+    Real(KIND=rkind),              Dimension(:), Intent(in)  :: x_in, y_in
+    Real(KIND=rkind), Allocatable, Dimension(:), Intent(out) :: b, c, d
+
+    Integer(KIND=ikind)                                      :: i, j, gap
+    Real(KIND=rkind)                                         :: h
+    Real(KIND=rkind), Allocatable, Dimension(:)              :: x, y
 !
     gap = n - 1_ikind
+!
+    Allocate ( x(n), source=x_in )
+    Allocate ( y(n), source=y_in )
+!
+    Allocate ( b(n), source=0.0_rkind )
+    Allocate ( c(n), source=0.0_rkind )
+    Allocate ( d(n), source=0.0_rkind )
+!
 !
 ! check input
 !
     If      ( n .lt. 2_ikind ) Then
        Write ( *, '(a)' ) 'Less than 2 points, cannot determine Cubic Spline coefficients'
-       Success = .false.
     Else If ( n .lt. 3_ikind ) then
        b(1) = (y(2)-y(1))/(x(2)-x(1))   ! linear interpolation
        c(1) = 0.0_rkind
@@ -85,7 +184,6 @@ Contains
        b(2) = b(1)
        c(2) = 0.0_rkind
        d(2) = 0.0_rkind
-       Success = .true.
     Else
 !
 ! step 1: preparation
@@ -139,11 +237,9 @@ Contains
        c(n) = 3.0_rkind*c(n)
        d(n) = d(n-1)
 !
-       Success = .true.
-!
     End If
 !
-  End Procedure CSpline_Coeff
+  End Subroutine spline
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !

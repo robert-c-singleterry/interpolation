@@ -1,10 +1,14 @@
 # Description
 
-This project interpolates a data table by Lagrange in 1D, 2D, or 3D, by Cubic Spline in 1D, by Iterative Polynomial (Aitken-Neville) in 1D, 2D or 3D, or by Linear interpolation in 1D, 2D, or 3D.
+This project interpolates up to a 3 dimensional data table by these methods
+- Lagrange
+- Cubic Spline
+- Iterative Polynomial (Aitken-Neville)
+- Linear
 
-Spline agorithms are modified from ww2.odu.edu/~agodunov/computing/programs/book2/Ch01/spline.f90.  IUNI, IBI, and ITRI are from the Langley Math Library for Modern Fortran and modified for use here.  These function need QXZ115, QXZ116, and QXZ117 from the same library.  The iterative polynomial and linear algorithms are from Google AI.
+For Lagrange algorithms are from the Langley Math Library for Modern Fortran and modified for use here (IUNI, IBI, and ITRI - these function use QXZ115, QXZ116, and QXZ117 from the same library).  The cubic spline, iterative polynomial, and linear algorithms are from Google AI.
 
-Extrapolations by ALL algorithms are highly dubious!  However, because of the search algorithm in the Linear algorithms, no extrapolation is currently performed
+Extrapolations by ALL algorithms are highly dubious!  However, because of the search algorithm in the Linear algorithms, no extrapolation is currently performed.  This limitation will be expanded soon.
 
 # Objects Created
 
@@ -112,7 +116,7 @@ End If`
 
 # Testing
 
-No extra testing is used.
+MathCAD sheets exist for 1D and 2D interpolations.  MathCAD cannot natively handle 3D data.
 
 # Left to do
 

@@ -12,7 +12,7 @@ Contains
 !
   Module Procedure Aitken_Neville_1D
 !
-     F0 = this%AN_1D ( this%X, this%F1, X0 )
+     F0 = AN_1D ( this%X, this%F1, X0 )
 !
   End    Procedure Aitken_Neville_1D
 !
@@ -34,11 +34,11 @@ Contains
         Do i = 1, nx
            F(i) = this%F2(i,j)
         End Do
-        yt(j) = this%AN_1D ( X, F, X0 )
+        yt(j) = AN_1D ( X, F, X0 )
         Deallocate ( X, F )
      End Do
 !
-     F0 = this%AN_1D ( this%Y, yt, Y0 )
+     F0 = AN_1D ( this%Y, yt, Y0 )
 !
      Deallocate ( yt )
 !
@@ -65,17 +65,17 @@ Contains
               X(k) = this%X(k)
               F(k) = this%F3(k,i,j)
            End Do
-           yt(i,j) = this%AN_1D ( X, F, X0 )
+           yt(i,j) = AN_1D ( X, F, X0 )
            Deallocate ( X, F )
         End Do
      End Do
 !
      Allocate ( zt(nz) )
      Do j = 1, nz
-        zt(j) = this%AN_1D ( this%Y, yt(:,j), Y0 )
+        zt(j) = AN_1D ( this%Y, yt(:,j), Y0 )
      End Do
 !
-     F0 = this%AN_1D ( this%Z, zt, Z0 )
+     F0 = AN_1D ( this%Z, zt, Z0 )
 !
      Deallocate ( yt, zt )
 !
@@ -83,7 +83,13 @@ Contains
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-  Module Procedure AN_1D
+  Function AN_1D ( X, F, X0 ) Result ( F0 )
+!
+    Implicit None
+!
+    Real(KIND=rkind), Dimension(:), Intent(in)  :: X, F
+    Real(KIND=rkind),               Intent(in)  :: X0
+    Real(KIND=rkind)                            :: F0
 !
     Integer(KIND=ikind)                         :: i, j, n
     Real(KIND=rkind), Allocatable, Dimension(:) :: p
@@ -110,7 +116,7 @@ Contains
 !
     End If
 !
-  End    Procedure AN_1D
+  End Function AN_1D
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
